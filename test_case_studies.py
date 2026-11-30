@@ -26,4 +26,16 @@ assert abs(m["disp_km"] - 62.8) < 0.1 and scenario_score(m, "propagation") > 60
 c = [{"region": "r1", "t0": "2026-01-01T12", "a0": 0, "a60": n, "init60": n, "disp_km": np.nan} for n in (50, 80)]
 c.append({"region": "r2", "t0": "2026-01-01T12", "a0": 0, "a60": 40, "init60": 40, "disp_km": np.nan})
 assert [x["init60"] for x in pick(c, "initiation", 3)] == [80, 40]
-print("ok")
+print("ok scores")
+
+# event geolocation from a crop's world file (x_luc/y_luc = centre of the upper-left pixel)
+import os, tempfile
+from select_case_studies import wld_for, read_wld, lonlat_to_px
+d = tempfile.mkdtemp()
+ir = os.path.join(d, "00012_20260104T153000Z_20260104T153959Z_ir.png"); open(ir, "w").close()
+with open(os.path.join(d, "00012_20260104T153000Z_20260104T153959Z.wld"), "w") as f:
+    f.write("0.0285\n0\n0\n-0.0285\n27.975\n4.25666\n")
+w = read_wld(wld_for(ir))
+col, row = lonlat_to_px(w, 27.975 + 0.0285 * 100, 4.25666 - 0.0285 * 50)
+assert abs(col - 100) < 1e-6 and abs(row - 50) < 1e-6
+print("ok geo")

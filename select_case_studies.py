@@ -13,13 +13,25 @@ and day), the frozen CNN probability and the 50-member diffusion ensemble are co
 for every lead. Everything is saved to one npz with per-case AP/Brier, so the cases shown
 in the paper (including an honest miss) are chosen after seeing the forecasts.
 
+  python select_case_studies.py --config configs/evaluate.yaml --output manuscript/case_studies.npz
+
+Event mode (--events CSV): cases anchored on reported events (e.g. lightning casualties in the
+media). Each event's pixel is found from the frame's own world file (.wld); MTG-LI lightning
+within --event_radius_km of it is counted for every 10-min frame of the reported window; the
+forecast time t0 is chosen so that the most lightning near the event falls in the forecast hour
+(+10..+60 min). Any t0 in the test period is allowed (not only the non-overlapping evaluation
+sequences), since every frame is test data. Events with no LI lightning nearby are reported and
+skipped.
+
   python select_case_studies.py --config configs/evaluate.yaml \
-      --test_roots /home/vladlanda/Workplace/LI-DATASETS/split_v2/test/central_africa_{1,2,3,4} \
-      --output manuscript/case_studies.npz
+      --events manuscript/case_events.csv --output manuscript/case_events.npz
 """
 import argparse
 import logging
+import csv
+import glob
 import os
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import torch
@@ -27,9 +39,11 @@ from scipy.ndimage import center_of_mass, maximum_filter
 from sklearn.metrics import average_precision_score
 
 from config import load_yaml
-from dataset import denormalize
+from PIL import Image
+
+from dataset import MultiRegionDataset, denormalize
 from evaluate import _li_to_physical, generate_ensemble
-from select_example_cases import load_model_and_data
+from select_example_cases import load_model, load_model_and_data
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -86,6 +100,134 @@ def seq_meta(dataset, idx, T_out):
     return os.path.basename(str(root).rstrip("/")), times[len(times) - 1 - T_out].isoformat()
 
 
+def forecast(model, sample, a, stats, channels, ctx_chs, T_out, device):
+    """CNN probability + diffusion ensemble for one sample -> (arrays for the npz, per-case scores)."""
+    li_idx, ctx_li, ctx_ir, thr = channels.index("li"), ctx_chs.index("li"), ctx_chs.index("ir"), a.li_event_threshold
+    ctx_t = sample["context"].unsqueeze(0).to(device)
+    last = sample["last_ctx"].numpy()
+    obs_li = _li_to_physical(sample["target"].numpy()[:, li_idx] + last[li_idx][None], stats)
+    ens = generate_ensemble(model, ctx_t, torch.ones(1, len(channels), device=device), device,
+                            n_members=a.n_members, cfg_scale=a.cfg_scale, S_churn=a.S_churn,
+                            S_noise=a.S_noise, num_steps=a.num_steps)
+    ens_li = _li_to_physical(ens.cpu().numpy()[0][:, :, li_idx] + last[li_idx][None, None], stats)
+    p_ens = (ens_li >= thr).mean(0)
+    p_cnn = np.zeros_like(p_ens)
+    if model.cnn is not None:
+        with torch.no_grad():
+            for t in range(T_out):
+                lead = torch.full((1,), t, device=device, dtype=torch.long)
+                p_cnn[t] = torch.sigmoid(model.cnn(ctx_t, lead).float()).reshape(p_cnn.shape[1:]).cpu().numpy()
+    ctx = sample["context"].numpy()
+    ir = denormalize(ctx[:, ctx_ir], stats, "ir") if "ir" in stats else ctx[:, ctx_ir]
+    ev = obs_li >= thr
+    ap = lambda p, t: float(average_precision_score(ev[t].ravel(), p[t].ravel())) if ev[t].any() else np.nan
+    scores = {**{f"ap_ens_{10 * (t + 1)}": ap(p_ens, t) for t in range(T_out)},
+              **{f"ap_cnn_{10 * (t + 1)}": ap(p_cnn, t) for t in range(T_out)},
+              "brier_ens_60": float(((p_ens[-1] - ev[-1]) ** 2).mean()),
+              "brier_cnn_60": float(((p_cnn[-1] - ev[-1]) ** 2).mean())}
+    f16 = lambda x: np.asarray(x, dtype=np.float16)
+    arrays = {"ir": f16(ir[[-7, -4, -1]]),                                        # t0-60, t0-30, t0
+              "li_t0": f16(_li_to_physical(ctx[-1, ctx_li], stats)),
+              "obs": f16(obs_li), "p_ens": f16(p_ens), "p_cnn": f16(p_cnn), "members": f16(ens_li[:2])}
+    return arrays, scores
+
+
+def read_wld(path):
+    keys = ["x_size", "rot_y", "rot_x", "y_size", "x_luc", "y_luc"]
+    with open(path) as f:
+        return dict(zip(keys, (float(v) for v in f.read().split())))
+
+
+def wld_for(ir_path):
+    """World file of a crop: same {id}_{start}_{end} stem as its *_ir.png."""
+    stem = os.path.basename(str(ir_path)).rsplit("_", 1)[0]
+    g = glob.glob(os.path.join(os.path.dirname(str(ir_path)), stem + "*.wld"))
+    if not g:
+        raise FileNotFoundError(f"no world file for {ir_path}")
+    return g[0]
+
+
+def lonlat_to_px(w, lon, lat):
+    """(col, row) of lon/lat in a crop; x_luc/y_luc are the CENTRE of the upper-left pixel."""
+    return (lon - w["x_luc"]) / w["x_size"], (lat - w["y_luc"]) / w["y_size"]
+
+
+def parse_utc(date, hhmm):
+    return datetime.strptime(f"{date} {hhmm}", "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+
+
+def run_events(a, device):
+    model, ckpt_args, stats, channels = load_model(a, device)
+    T_in, T_out, dt = ckpt_args["T_in"], ckpt_args["T_out"], ckpt_args["dt_min"]
+    ctx_channels = ckpt_args.get("ctx_channels", None)
+    ctx_chs = ctx_channels or channels
+    ds = MultiRegionDataset(a.test_roots, channel_list=channels, T_in=T_in, T_out=T_out,
+                            img_size=tuple(a.img_size), stats=stats, augment=False,
+                            binary_li_ctx=ckpt_args.get("binary_li_ctx", False), ctx_channels=ctx_channels)
+    naive = lambda t: t.replace(tzinfo=None)
+    out, rows = {}, []
+    for ev in csv.DictReader(open(a.events)):
+        lat, lon = float(ev["lat"]), float(ev["lon"])
+        start, end = parse_utc(ev["date"], ev["start_utc"] or "00:00"), parse_utc(ev["date"], ev["end_utc"] or "23:50")
+        hit = None
+        for r, rds in enumerate(ds.datasets):             # region whose crop contains the event
+            times = [t for t in rds.sorted_times
+                     if naive(start) - timedelta(hours=1) <= naive(t) <= naive(end) + timedelta(hours=1)]
+            if not times:
+                continue
+            w = read_wld(wld_for(rds.index[times[0]]["ir"]))
+            col, row = lonlat_to_px(w, lon, lat)
+            if 0 <= col < a.img_size[1] and 0 <= row < a.img_size[0]:
+                hit = (r, rds, times)
+                break
+        if hit is None:
+            logger.warning(f"{ev['name']}: outside every region or no data on {ev['date']} -- skipped")
+            continue
+        r, rds, times = hit
+        # lightning near the event in each frame (per-frame world file: grid-agnostic)
+        yy, xx = np.mgrid[:a.img_size[0], :a.img_size[1]]
+        near = {}
+        for t in times:
+            w = read_wld(wld_for(rds.index[t]["ir"]))
+            col, row = lonlat_to_px(w, lon, lat)
+            disk = np.hypot(xx - col, yy - row) * a.pixel_size_km <= a.event_radius_km
+            li = np.asarray(Image.open(rds.index[t]["li"]).convert("L"))
+            near[naive(t)] = int(((li >= 1) & disk).sum())           # AFA >= 1 = event
+        # forecast times t0 with a full sequence; score = lightning near the event in (t0, t0+60]
+        t0_seq = {naive(seq[T_in - 1]): k for k, seq in enumerate(rds.valid_sequences)}
+        cands = []
+        for t0, k in t0_seq.items():
+            if not (naive(start) - timedelta(minutes=60) <= t0 <= naive(end) - timedelta(minutes=dt)):
+                continue
+            seq = rds.valid_sequences[k]                     # actual (jittered) frame times
+            score = sum(near.get(naive(seq[T_in + j]), 0) for j in range(T_out))
+            cands.append((score, t0, k))
+        if not cands or max(cands)[0] == 0:
+            logger.warning(f"{ev['name']}: no MTG-LI lightning within {a.event_radius_km:.0f} km in the "
+                           f"reported window -- skipped (time/place uncertain, or a detection miss)")
+            continue
+        score, t0, k = max(cands)
+        arrays, scores = forecast(model, rds[k], a, stats, channels, ctx_chs, T_out, device)
+        w = read_wld(wld_for(rds.index[rds.valid_sequences[k][T_in - 1]]["ir"]))
+        col, row = lonlat_to_px(w, lon, lat)
+        name = f"event_{ev['name']}"
+        region = os.path.basename(str(rds.root).rstrip("/"))
+        rows.append({"name": name, "scenario": ev["name"], "region": region, "t0": t0.isoformat(),
+                     "event_lat": lat, "event_lon": lon, "event_col": float(col), "event_row": float(row),
+                     "lightning_near_px": score, "lightning_near_t0": near.get(t0, 0),
+                     **{f"event_{k_}": v for k_, v in ev.items()}, **scores,
+                     "a0": int((arrays["li_t0"].astype(float) >= a.li_event_threshold).sum()),
+                     "a60": int((arrays["obs"][-1].astype(float) >= a.li_event_threshold).sum()),
+                     "init60": -1, "disp_km": np.nan})
+        out.update({f"{name}_{k_}": v for k_, v in arrays.items()})
+        logger.info(f"{name}: {region} t0={t0:%Y-%m-%d %H:%M} UTC, lightning near event {score} px; "
+                    f"AP(+60) ensemble {scores['ap_ens_60']:.3f}  CNN {scores['ap_cnn_60']:.3f}")
+    out["meta"] = np.array(rows, dtype=object)
+    os.makedirs(os.path.dirname(os.path.abspath(a.output)), exist_ok=True)
+    np.savez_compressed(a.output, **out)
+    logger.info(f"Saved {len(rows)} event cases -> {a.output}")
+
+
 def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--config", default=None)
@@ -104,6 +246,8 @@ def parse_args():
     p.add_argument("--li_event_threshold", type=float, default=0.5 / 255.0)
     p.add_argument("--pixel_size_km", type=float, default=None)
     p.add_argument("--init_radius_km", type=float, default=20.0)
+    p.add_argument("--events", default=None, help="CSV of reported events -> event mode (see docstring)")
+    p.add_argument("--event_radius_km", type=float, default=25.0)
     p.add_argument("--gpu", type=int, default=0)
     a = p.parse_args()
     if a.config:
@@ -121,11 +265,13 @@ def parse_args():
 def main():
     a = parse_args()
     device = torch.device(f"cuda:{a.gpu}" if torch.cuda.is_available() else "cpu")
+    if a.events:
+        return run_events(a, device)
     model, loader, stats, channels, ctx_channels, T_out = load_model_and_data(a, device)
     ds = loader.dataset
     li_idx = channels.index("li")
     ctx_chs = ctx_channels or channels
-    ctx_li, ctx_ir = ctx_chs.index("li"), ctx_chs.index("ir")
+    ctx_li = ctx_chs.index("li")
     thr, r_px = a.li_event_threshold, int(round(a.init_radius_km / a.pixel_size_km))
     logger.info(f"Sampler: cfg_scale={a.cfg_scale} S_churn={a.S_churn} steps={a.num_steps} members={a.n_members}")
 
@@ -148,41 +294,13 @@ def main():
 
     # ---- Pass 2: CNN probability + diffusion ensemble for the chosen sequences ----
     out, rows = {}, []
-    for s, cs in chosen.items():
+    for s_, cs in chosen.items():
         for rank, c in enumerate(cs):
-            name = f"{s}_{rank}"
-            sample = ds[c["idx"]]
-            ctx_t = sample["context"].unsqueeze(0).to(device)
-            last = sample["last_ctx"].numpy()
-            tgt_abs = sample["target"].numpy() + last[None]
-            ens = generate_ensemble(model, ctx_t, torch.ones(1, len(channels), device=device), device,
-                                    n_members=a.n_members, cfg_scale=a.cfg_scale, S_churn=a.S_churn,
-                                    S_noise=a.S_noise, num_steps=a.num_steps)
-            ens_li = _li_to_physical(ens.cpu().numpy()[0][:, :, li_idx] + last[li_idx][None, None], stats)
-            obs_li = _li_to_physical(tgt_abs[:, li_idx], stats)
-            p_ens = (ens_li >= thr).mean(0)
-            p_cnn = np.zeros_like(p_ens)
-            if model.cnn is not None:
-                with torch.no_grad():
-                    for t in range(T_out):
-                        lead = torch.full((1,), t, device=device, dtype=torch.long)
-                        p_cnn[t] = torch.sigmoid(model.cnn(ctx_t, lead).float()).reshape(p_cnn.shape[1:]).cpu().numpy()
-            ir = sample["context"].numpy()[:, ctx_ir]
-            ir = denormalize(ir, stats, "ir") if "ir" in stats else ir
-            ev = obs_li >= thr
-            ap = lambda p, t: float(average_precision_score(ev[t].ravel(), p[t].ravel())) if ev[t].any() else np.nan
-            row = {"name": name, "scenario": s, **c,
-                   **{f"ap_ens_{10 * (t + 1)}": ap(p_ens, t) for t in range(T_out)},
-                   **{f"ap_cnn_{10 * (t + 1)}": ap(p_cnn, t) for t in range(T_out)},
-                   "brier_ens_60": float(((p_ens[-1] - ev[-1]) ** 2).mean()),
-                   "brier_cnn_60": float(((p_cnn[-1] - ev[-1]) ** 2).mean())}
-            rows.append(row)
-            logger.info(f"{name}: AP(+60) ensemble {row['ap_ens_60']:.3f}  CNN {row['ap_cnn_60']:.3f}")
-            f16 = lambda x: np.asarray(x, dtype=np.float16)
-            out.update({f"{name}_ir": f16(ir[[-7, -4, -1]]),                     # t0-60, t0-30, t0
-                        f"{name}_li_t0": f16(_li_to_physical(sample["context"].numpy()[-1, ctx_li], stats)),
-                        f"{name}_obs": f16(obs_li), f"{name}_p_ens": f16(p_ens), f"{name}_p_cnn": f16(p_cnn),
-                        f"{name}_members": f16(ens_li[:2])})
+            arrays, scores = forecast(model, ds[c["idx"]], a, stats, channels, ctx_chs, T_out, device)
+            name = f"{s_}_{rank}"
+            rows.append({"name": name, "scenario": s_, **c, **scores})
+            out.update({f"{name}_{k}": v for k, v in arrays.items()})
+            logger.info(f"{name}: AP(+60) ensemble {scores['ap_ens_60']:.3f}  CNN {scores['ap_cnn_60']:.3f}")
     out["meta"] = np.array(rows, dtype=object)
     os.makedirs(os.path.dirname(os.path.abspath(a.output)), exist_ok=True)
     np.savez_compressed(a.output, **out)
