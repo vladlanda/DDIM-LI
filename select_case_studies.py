@@ -18,8 +18,9 @@ in the paper (including an honest miss) are chosen after seeing the forecasts.
 Event mode (--events CSV): cases anchored on reported events (e.g. lightning casualties in the
 media). Each event's pixel is found from the frame's own world file (.wld); MTG-LI lightning
 within --event_radius_km of it is counted for every 10-min frame of the reported window; the
-forecast time t0 is chosen so that the most lightning near the event falls in the forecast hour
-(+10..+60 min). Any t0 in the test period is allowed (not only the non-overlapping evaluation
+forecast time t0 is chosen so that the forecast hour (+10..+60 min) contains the middle of the
+reported time window and, among those t0, holds the most lightning near the event (whole day when no
+time is reported). Any t0 in the test period is allowed (not only the non-overlapping evaluation
 sequences), since every frame is test data. Events with no LI lightning nearby are reported and
 skipped.
 
@@ -156,6 +157,15 @@ def parse_utc(date, hhmm):
     return datetime.strptime(f"{date} {hhmm}", "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
 
 
+def t0_window(start, end, timed, dt, T_out):
+    """Allowed forecast times: forecast hour contains the middle of a reported window (timed),
+    or lies inside the reported day (untimed)."""
+    if timed:
+        mid = start + (end - start) / 2
+        return mid - timedelta(minutes=dt * T_out), mid - timedelta(minutes=dt)
+    return start - timedelta(minutes=dt), end - timedelta(minutes=dt * T_out)
+
+
 def run_events(a, device):
     model, ckpt_args, stats, channels = load_model(a, device)
     T_in, T_out, dt = ckpt_args["T_in"], ckpt_args["T_out"], ckpt_args["dt_min"]
@@ -203,9 +213,12 @@ def run_events(a, device):
             near[naive(t)] = int(((li >= 1) & disk).sum())           # AFA >= 1 = event
         # forecast times t0 with a full sequence; score = lightning near the event in (t0, t0+60]
         t0_seq = {naive(seq[T_in - 1]): k for k, seq in enumerate(rds.valid_sequences)}
+        # reported time known: the forecast hour (t0+10 .. t0+60) must contain the middle of the
+        # reported window; unknown time (whole day): any t0 whose forecast hour lies in the day
+        lo, hi = t0_window(naive(start), naive(end), bool(ev["start_utc"] or ev["end_utc"]), dt, T_out)
         cands = []
         for t0, k in t0_seq.items():
-            if not (naive(start) - timedelta(minutes=60) <= t0 <= naive(end) - timedelta(minutes=dt)):
+            if not lo <= t0 <= hi:
                 continue
             seq = rds.valid_sequences[k]                     # actual (jittered) frame times
             score = sum(near.get(naive(seq[T_in + j]), 0) for j in range(T_out))

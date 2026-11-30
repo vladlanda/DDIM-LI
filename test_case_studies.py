@@ -39,3 +39,12 @@ w = read_wld(wld_for(ir))
 col, row = lonlat_to_px(w, 27.975 + 0.0285 * 100, 4.25666 - 0.0285 * 50)
 assert abs(col - 100) < 1e-6 and abs(row - 50) < 1e-6
 print("ok geo")
+
+# forecast-time window: Kabale reported 13:30-15:00 UTC -> forecast hour must contain 14:15
+from datetime import datetime
+from select_case_studies import t0_window
+lo, hi = t0_window(datetime(2026, 5, 3, 13, 30), datetime(2026, 5, 3, 15, 0), True, 10, 6)
+assert (lo, hi) == (datetime(2026, 5, 3, 13, 15), datetime(2026, 5, 3, 14, 5))
+lo, hi = t0_window(datetime(2026, 4, 13, 0, 0), datetime(2026, 4, 13, 23, 50), False, 10, 6)
+assert (lo, hi) == (datetime(2026, 4, 12, 23, 50), datetime(2026, 4, 13, 22, 50))
+print("ok window")
