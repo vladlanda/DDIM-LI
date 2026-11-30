@@ -165,24 +165,31 @@ def run_events(a, device):
                             img_size=tuple(a.img_size), stats=stats, augment=False,
                             binary_li_ctx=ckpt_args.get("binary_li_ctx", False), ctx_channels=ctx_channels)
     naive = lambda t: t.replace(tzinfo=None)
+    for root, rds in zip(a.test_roots, ds.datasets):      # what the test roots actually contain
+        logger.info(f"{root}: {len(rds.sorted_times)} frames, "
+                    f"{rds.sorted_times[0]:%Y-%m-%d} .. {rds.sorted_times[-1]:%Y-%m-%d}")
     out, rows = {}, []
     for ev in csv.DictReader(open(a.events)):
         lat, lon = float(ev["lat"]), float(ev["lon"])
         radius = float(ev.get("radius_km") or a.event_radius_km)       # larger where the place is uncertain
         start, end = parse_utc(ev["date"], ev["start_utc"] or "00:00"), parse_utc(ev["date"], ev["end_utc"] or "23:50")
-        hit = None
+        hit, why = None, []
         for r, rds in enumerate(ds.datasets):             # region whose crop contains the event
+            region = os.path.basename(str(a.test_roots[r]).rstrip("/"))
             times = [t for t in rds.sorted_times
                      if naive(start) - timedelta(hours=1) <= naive(t) <= naive(end) + timedelta(hours=1)]
             if not times:
+                why.append(f"{region}: no frames in the window")
                 continue
             w = read_wld(wld_for(rds.index[times[0]]["ir"]))
             col, row = lonlat_to_px(w, lon, lat)
             if 0 <= col < a.img_size[1] and 0 <= row < a.img_size[0]:
                 hit = (r, rds, times)
                 break
+            why.append(f"{region}: pixel ({col:.0f}, {row:.0f}) outside the crop "
+                       f"(UL {w['x_luc']:.2f}E {w['y_luc']:.2f}N)")
         if hit is None:
-            logger.warning(f"{ev['name']}: outside every region or no data on {ev['date']} -- skipped")
+            logger.warning(f"{ev['name']} ({lat}, {lon}, {ev['date']}) skipped -- " + "; ".join(why))
             continue
         r, rds, times = hit
         # lightning near the event in each frame (per-frame world file: grid-agnostic)
