@@ -168,6 +168,7 @@ def run_events(a, device):
     out, rows = {}, []
     for ev in csv.DictReader(open(a.events)):
         lat, lon = float(ev["lat"]), float(ev["lon"])
+        radius = float(ev.get("radius_km") or a.event_radius_km)       # larger where the place is uncertain
         start, end = parse_utc(ev["date"], ev["start_utc"] or "00:00"), parse_utc(ev["date"], ev["end_utc"] or "23:50")
         hit = None
         for r, rds in enumerate(ds.datasets):             # region whose crop contains the event
@@ -190,7 +191,7 @@ def run_events(a, device):
         for t in times:
             w = read_wld(wld_for(rds.index[t]["ir"]))
             col, row = lonlat_to_px(w, lon, lat)
-            disk = np.hypot(xx - col, yy - row) * a.pixel_size_km <= a.event_radius_km
+            disk = np.hypot(xx - col, yy - row) * a.pixel_size_km <= radius
             li = np.asarray(Image.open(rds.index[t]["li"]).convert("L"))
             near[naive(t)] = int(((li >= 1) & disk).sum())           # AFA >= 1 = event
         # forecast times t0 with a full sequence; score = lightning near the event in (t0, t0+60]
@@ -203,7 +204,7 @@ def run_events(a, device):
             score = sum(near.get(naive(seq[T_in + j]), 0) for j in range(T_out))
             cands.append((score, t0, k))
         if not cands or max(cands)[0] == 0:
-            logger.warning(f"{ev['name']}: no MTG-LI lightning within {a.event_radius_km:.0f} km in the "
+            logger.warning(f"{ev['name']}: no MTG-LI lightning within {radius:.0f} km in the "
                            f"reported window -- skipped (time/place uncertain, or a detection miss)")
             continue
         score, t0, k = max(cands)

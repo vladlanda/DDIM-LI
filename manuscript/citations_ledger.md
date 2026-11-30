@@ -54,3 +54,11 @@ prose, move it through the same search -> cross-check -> doi.org
 resolution -> ledger `VERIFIED` -> `references.bib` pipeline as the
 8 entries above. Do not draft a sentence citing any of these from
 memory alone.
+
+## Case-study event sources (news reports, no DOIs) -- added 2026-11-30
+
+The media-reported events used for the case-study figure are tracked separately in
+`case_events_sources.md` (claim, source, damage, verification status, discrepancies), with BibTeX
+in `references_events.bib` and a draft Supplementary Table 2 in `supp_table_events.tex`. News items
+have no DOI; verification = URL opened and date/place/impacts checked against the article text.
+They are cited in the Supplementary Information, not in the main numbered reference list.
