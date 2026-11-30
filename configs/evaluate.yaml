@@ -11,10 +11,10 @@
 checkpoint:   outputs/v2/ir_li_cnncond/best.pt   # CNN-conditioned diffusion (selected on validation over the unconditioned model)
 
 test_roots:   # v2 test set (merged: 1 Nov 2025 - 28 Aug 2026)
-  - /home/vladlanda/Workplace/LI-DATASETS/split_v2/test/central_africa_1
-  - /home/vladlanda/Workplace/LI-DATASETS/split_v2/test/central_africa_2
-  - /home/vladlanda/Workplace/LI-DATASETS/split_v2/test/central_africa_3
-  - /home/vladlanda/Workplace/LI-DATASETS/split_v2/test/central_africa_4
+  - /home/vladlanda/Workplace/LI-DATASETS/split_v2/test_all/central_africa_1
+  - /home/vladlanda/Workplace/LI-DATASETS/split_v2/test_all/central_africa_2
+  - /home/vladlanda/Workplace/LI-DATASETS/split_v2/test_all/central_africa_3
+  - /home/vladlanda/Workplace/LI-DATASETS/split_v2/test_all/central_africa_4
 
 output_dir:   outputs/v2/ir_li_cnncond/eval_test_ens50
 
