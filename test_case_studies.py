@@ -1,0 +1,29 @@
+"""Checks for select_case_studies scoring (no data or GPU needed): python test_case_studies.py"""
+import numpy as np
+from select_case_studies import scenario_metrics, scenario_score, pick
+
+H = 64
+def ev(*boxes):
+    m = np.zeros((H, H), bool)
+    for y0, y1, x0, x1 in boxes:
+        m[y0:y1, x0:x1] = True
+    return m
+blank = np.zeros((H, H), bool)
+
+# initiation: no lightning in context, new cell at +60
+m = scenario_metrics(np.stack([blank] * 36), np.stack([blank] * 5 + [ev((10, 20, 10, 20))]), 6, 3.14)
+assert m["init60"] == 100 and scenario_score(m, "initiation") == 100 and scenario_score(m, "decay") is None
+# lightning just next to recent lightning is not initiation
+m = scenario_metrics(np.stack([blank] * 35 + [ev((10, 20, 12, 18))]), np.stack([blank] * 5 + [ev((10, 20, 10, 20))]), 6, 3.14)
+assert m["init60"] == 0 and scenario_score(m, "initiation") is None
+# decay
+m = scenario_metrics(np.stack([ev((0, 30, 0, 30))] * 36), np.stack([blank] * 5 + [ev((0, 5, 0, 5))]), 6, 3.14)
+assert scenario_score(m, "decay") == 900 - 25
+# propagation: same 20x20 cell moved 20 px (63 km)
+m = scenario_metrics(np.stack([ev((5, 25, 5, 25))] * 36), np.stack([blank] * 5 + [ev((5, 25, 25, 45))]), 6, 3.14)
+assert abs(m["disp_km"] - 62.8) < 0.1 and scenario_score(m, "propagation") > 60
+# pick: one per region and day, best first
+c = [{"region": "r1", "t0": "2026-01-01T12", "a0": 0, "a60": n, "init60": n, "disp_km": np.nan} for n in (50, 80)]
+c.append({"region": "r2", "t0": "2026-01-01T12", "a0": 0, "a60": 40, "init60": 40, "disp_km": np.nan})
+assert [x["init60"] for x in pick(c, "initiation", 3)] == [80, 40]
+print("ok")

@@ -98,10 +98,12 @@ def parse_args():
                         "size here than the paper's stated methodology "
                         "would be an easy, avoidable inconsistency for "
                         "a reviewer to catch.")
-    p.add_argument("--cfg_scale", type=float, default=1.5)
-    p.add_argument("--S_churn", type=float, default=40.0)
-    p.add_argument("--S_noise", type=float, default=1.003)
-    p.add_argument("--num_steps", type=int, default=20)
+    # None = take from --config, else the validation-tuned values below (a non-None default
+    # here would silently override the config, as 1.5 / 40.0 did before)
+    p.add_argument("--cfg_scale", type=float, default=None)
+    p.add_argument("--S_churn", type=float, default=None)
+    p.add_argument("--S_noise", type=float, default=None)
+    p.add_argument("--num_steps", type=int, default=None)
     p.add_argument("--li_event_threshold", type=float, default=0.5 / 255.0)
     p.add_argument("--gpu", type=int, default=0)
     args = p.parse_args()
@@ -111,6 +113,9 @@ def parse_args():
         for k, v in cfg.items():
             if hasattr(args, k) and getattr(args, k) is None:
                 setattr(args, k, v)
+    for k, v in {"cfg_scale": 1.0, "S_churn": 8.3, "S_noise": 1.003, "num_steps": 20}.items():
+        if getattr(args, k) is None:
+            setattr(args, k, v)
     if args.test_roots is None:
         p.error("--test_roots is required (set in CLI or --config)")
     return args
