@@ -16,6 +16,87 @@
   Society}} \textbf{\bibinfo{volume}{97}}, \bibinfo{pages}{2051--2068}
   (\bibinfo{year}{2016}).
 
+\bibitem{thiery2017views}
+\bibinfo{author}{Thiery, W.} \emph{et~al.}
+\newblock \bibinfo{title}{Early warnings of hazardous thunderstorms over {Lake
+  Victoria}}.
+\newblock \emph{\bibinfo{journal}{Environmental Research Letters}}
+  \textbf{\bibinfo{volume}{12}}, \bibinfo{pages}{074012}
+  (\bibinfo{year}{2017}).
+
+\bibitem{roberts2022africa}
+\bibinfo{author}{Roberts, A.~J.} \emph{et~al.}
+\newblock \bibinfo{title}{Nowcasting for {Africa}: advances, potential and
+  value}.
+\newblock \emph{\bibinfo{journal}{Weather}} \textbf{\bibinfo{volume}{77}},
+  \bibinfo{pages}{250--256} (\bibinfo{year}{2022}).
+
+\bibitem{burton2022westafrica}
+\bibinfo{author}{Burton, R.~R.} \emph{et~al.}
+\newblock \bibinfo{title}{Satellite-based nowcasting of {West African}
+  mesoscale storms has skill at up to 4-h lead time}.
+\newblock \emph{\bibinfo{journal}{Weather and Forecasting}}
+  \textbf{\bibinfo{volume}{37}}, \bibinfo{pages}{445--455}
+  (\bibinfo{year}{2022}).
+
+\bibitem{smith2025siinownet}
+\bibinfo{author}{Smith, J.}, \bibinfo{author}{Birch, C.~E.},
+  \bibinfo{author}{Marsham, J.} \& \bibinfo{author}{Moffat, D.}
+\newblock \bibinfo{title}{{SII-NowNet}: A machine learning tool for nowcasting
+  convection initiation and intensification in the {Tropics}}.
+\newblock \emph{\bibinfo{journal}{Artificial Intelligence for the Earth
+  Systems}}  (\bibinfo{year}{2025}).
+
+\bibitem{ahmad2026netncc}
+\bibinfo{author}{Ahmad, J.~A.} \emph{et~al.}
+\newblock \bibinfo{title}{Nowcasting convective cores using deep learning}.
+\newblock \emph{\bibinfo{journal}{Quarterly Journal of the Royal Meteorological
+  Society}} \bibinfo{pages}{e70284} (\bibinfo{year}{2026}).
+
+\bibitem{cintineo2022lightningcast}
+\bibinfo{author}{Cintineo, J.~L.}, \bibinfo{author}{Pavolonis, M.~J.} \&
+  \bibinfo{author}{Sieglaff, J.~M.}
+\newblock \bibinfo{title}{{ProbSevere LightningCast}: A deep-learning model for
+  satellite-based lightning nowcasting}.
+\newblock \emph{\bibinfo{journal}{Weather and Forecasting}}
+  \textbf{\bibinfo{volume}{37}}, \bibinfo{pages}{1239--1257}
+  (\bibinfo{year}{2022}).
+
+\bibitem{metzl2025physical}
+\bibinfo{author}{Metzl, C.} \emph{et~al.}
+\newblock \bibinfo{title}{Physical scales matter: The role of receptive fields
+  and advection in satellite-based thunderstorm nowcasting with convolutional
+  neural networks}.
+\newblock \emph{\bibinfo{journal}{Artificial Intelligence for the Earth
+  Systems}} \textbf{\bibinfo{volume}{4}} (\bibinfo{year}{2025}).
+
+\bibitem{leinonen2023thunderstorm}
+\bibinfo{author}{Leinonen, J.}, \bibinfo{author}{Hamann, U.},
+  \bibinfo{author}{Sideris, I.~V.} \& \bibinfo{author}{Germann, U.}
+\newblock \bibinfo{title}{Thunderstorm nowcasting with deep learning: A
+  multi-hazard data fusion model}.
+\newblock \emph{\bibinfo{journal}{Geophysical Research Letters}}
+  \textbf{\bibinfo{volume}{50}}, \bibinfo{pages}{e2022GL101626}
+  (\bibinfo{year}{2023}).
+
+\bibitem{holmlund2021mtg}
+\bibinfo{author}{Holmlund, K.} \emph{et~al.}
+\newblock \bibinfo{title}{{Meteosat Third Generation} ({MTG}): Continuation and
+  innovation of observations from geostationary orbit}.
+\newblock \emph{\bibinfo{journal}{Bulletin of the American Meteorological
+  Society}} \textbf{\bibinfo{volume}{102}}, \bibinfo{pages}{E990}
+  (\bibinfo{year}{2021}).
+
+\bibitem{viticchie2026li}
+\bibinfo{author}{Viticchi{\'e}, B.}, \bibinfo{author}{Enno, S.-E.},
+  \bibinfo{author}{Navia, D.}, \bibinfo{author}{Avbelj, J.} \&
+  \bibinfo{author}{Grandell, J.}
+\newblock \bibinfo{title}{{Meteosat Third Generation Lightning Imager}
+  detection performances}.
+\newblock \emph{\bibinfo{journal}{Atmospheric Measurement Techniques}}
+  \textbf{\bibinfo{volume}{19}}, \bibinfo{pages}{6625--6642}
+  (\bibinfo{year}{2026}).
+
 \bibitem{pulkkinen2019pysteps}
 \bibinfo{author}{Pulkkinen, S.} \emph{et~al.}
 \newblock \bibinfo{title}{Pysteps: An open-source {Python} library for
@@ -23,6 +104,36 @@
 \newblock \emph{\bibinfo{journal}{Geoscientific Model Development}}
   \textbf{\bibinfo{volume}{12}}, \bibinfo{pages}{4185--4219}
   (\bibinfo{year}{2019}).
+
+\bibitem{ravuri2021dgmr}
+\bibinfo{author}{Ravuri, S.} \emph{et~al.}
+\newblock \bibinfo{title}{Skilful precipitation nowcasting using deep
+  generative models of radar}.
+\newblock \emph{\bibinfo{journal}{Nature}} \textbf{\bibinfo{volume}{597}},
+  \bibinfo{pages}{672--677} (\bibinfo{year}{2021}).
+
+\bibitem{karras2022edm}
+\bibinfo{author}{Karras, T.}, \bibinfo{author}{Aittala, M.},
+  \bibinfo{author}{Aila, T.} \& \bibinfo{author}{Laine, S.}
+\newblock \bibinfo{title}{Elucidating the design space of diffusion-based
+  generative models}.
+\newblock \emph{\bibinfo{journal}{Advances in Neural Information Processing
+  Systems 35 (NeurIPS 2022)}}  (\bibinfo{year}{2022}).
+
+\bibitem{price2024gencast}
+\bibinfo{author}{Price, I.} \emph{et~al.}
+\newblock \bibinfo{title}{Probabilistic weather forecasting with machine
+  learning}.
+\newblock \emph{\bibinfo{journal}{Nature}} \textbf{\bibinfo{volume}{637}},
+  \bibinfo{pages}{84--90} (\bibinfo{year}{2024}).
+
+\bibitem{dai2025ddms}
+\bibinfo{author}{Dai, K.} \emph{et~al.}
+\newblock \bibinfo{title}{Four-hour thunderstorm nowcasting using a deep
+  diffusion model for satellite data}.
+\newblock \emph{\bibinfo{journal}{Proceedings of the National Academy of
+  Sciences}} \textbf{\bibinfo{volume}{122}}, \bibinfo{pages}{e2517520122}
+  (\bibinfo{year}{2025}).
 
 \bibitem{ke2017lightgbm}
 \bibinfo{author}{Ke, G.} \emph{et~al.}
@@ -33,39 +144,6 @@
   (\bibinfo{year}{2017}).
 \newblock
   \urlprefix\url{https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html}.
-
-\bibitem{metzl2025physical}
-\bibinfo{author}{Metzl, C.} \emph{et~al.}
-\newblock \bibinfo{title}{Physical scales matter: The role of receptive fields
-  and advection in satellite-based thunderstorm nowcasting with convolutional
-  neural networks}.
-\newblock \emph{\bibinfo{journal}{Artificial Intelligence for the Earth
-  Systems}} \textbf{\bibinfo{volume}{4}} (\bibinfo{year}{2025}).
-
-\bibitem{karras2022edm}
-\bibinfo{author}{Karras, T.}, \bibinfo{author}{Aittala, M.},
-  \bibinfo{author}{Aila, T.} \& \bibinfo{author}{Laine, S.}
-\newblock \bibinfo{title}{Elucidating the design space of diffusion-based
-  generative models}.
-\newblock \emph{\bibinfo{journal}{Advances in Neural Information Processing
-  Systems 35 (NeurIPS 2022)}}  (\bibinfo{year}{2022}).
-
-\bibitem{holmlund2021mtg}
-\bibinfo{author}{Holmlund, K.} \emph{et~al.}
-\newblock \bibinfo{title}{{Meteosat Third Generation} ({MTG}): Continuation and
-  innovation of observations from geostationary orbit}.
-\newblock \emph{\bibinfo{journal}{Bulletin of the American Meteorological
-  Society}} \textbf{\bibinfo{volume}{102}}, \bibinfo{pages}{E990}
-  (\bibinfo{year}{2021}).
-
-\bibitem{cintineo2022lightningcast}
-\bibinfo{author}{Cintineo, J.~L.}, \bibinfo{author}{Pavolonis, M.~J.} \&
-  \bibinfo{author}{Sieglaff, J.~M.}
-\newblock \bibinfo{title}{{ProbSevere LightningCast}: A deep-learning model for
-  satellite-based lightning nowcasting}.
-\newblock \emph{\bibinfo{journal}{Weather and Forecasting}}
-  \textbf{\bibinfo{volume}{37}}, \bibinfo{pages}{1239--1257}
-  (\bibinfo{year}{2022}).
 
 \bibitem{farneback2003}
 \bibinfo{author}{Farneb{\"a}ck, G.}

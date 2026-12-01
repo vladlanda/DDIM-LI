@@ -102,3 +102,23 @@ independent sources showing the same DOI and bibliographic data. Re-resolve via 
 
 Dropped in this pass: Hamill (1999, Wea. Forecasting) for paired resampling -- DOI not confirmed by any
 source; the Methods describe the bootstrap without a citation.
+
+## Verification pass 2026-12-01 (Introduction and Discussion)
+
+| # | Claim it supports | Citation key | DOI | Verification | Status |
+|---|---|---|---|---|---|
+| 22 | Night-time Lake Victoria thunderstorms cause boating accidents killing thousands of fishermen yearly; satellite-based early-warning prototype (Intro, Discussion) | `thiery2017views` | 10.1088/1748-9326/aa7521 | TU Delft repository record (ERL 12(7), 074012, DOI) and the TU Delft PDF cover (same DOI); British Library record | VERIFIED |
+| 23 | NWP skill over Africa low even < 24 h; radar largely absent; need for satellite nowcasting (Intro, Discussion) | `roberts2022africa` | 10.1002/wea.3936 | CentAUR (Reading), White Rose, KIT library and Météo-France records (Weather 77(7), 250--256) | VERIFIED |
+| 24 | Optical flow of satellite rain rates over West Africa has skill to 2 h at 10 km and 4 h at 200 km (Intro, Discussion) | `burton2022westafrica` | 10.1175/WAF-D-21-0051.1 | White Rose record and PDF file name; BVB library record (WAF 37(4), 445--455, DOI) | VERIFIED |
+| 25 | Advection-based nowcasting struggles with convective initiation; deep generative nowcasting of precipitation (Intro, Discussion) | `ravuri2021dgmr` | 10.1038/s41586-021-03854-z | PMC (Nature 597, 672--677), Crossref API record, RePEc | VERIFIED |
+| 26 | Multi-source thunderstorm nowcasting in Switzerland: radar the most important predictor (Intro) | `leinonen2023thunderstorm` | 10.1029/2022GL101626 | DOAJ record (GRL 50(8)); arXiv 2211.01001 "Related DOI" | VERIFIED |
+| 27 | MTG-LI data since July 2024; flash detection efficiency 70% day, 95% night, 87.4% mean, > 90% over Africa (0--35 N) (Intro, Discussion) | `viticchie2026li` | 10.5194/amt-19-6625-2026 | AMT article page (19(20), 6625--6642, 20 Oct 2026, abstract and Sect. 4); AMT special-issue record and EGUsphere preprint 10.5194/egusphere-2026-3177 (same authors and figures). Replaces the preprint deferred earlier | VERIFIED |
+| 28 | ML nowcasting of tropical convective initiation and intensification from satellite brightness temperature, tested over Congo (Intro) | `smith2025siinownet` | 10.1175/AIES-D-25-0043.1 | White Rose PDF ("Early Online Release ... assigned DOI 10.1175/AIES-D-25-0043.1"); Plymouth Marine Lab repository record (same DOI). Volume/pages not yet assigned -- update before submission | VERIFIED (early online) |
+| 29 | Deep learning nowcasting of convective cores over Africa from MSG infrared, 1--6 h (Intro) | `ahmad2026netncc` | 10.1002/qj.70284 | NORA record (authors, QJRMS e70284, DOI, 28 Aug 2026) and NORA PDF (DOI printed). Volume not listed -- update before submission | VERIFIED |
+| 2 (claim check) | LightningCast often gives >= 20 min lead time to new lightning (Discussion) | `cintineo2022lightningcast` | -- | NOAA repository abstract ("frequently provides 20 min or more of lead time to new lightning activity") | CHECKED |
+
+Considered but not used (DOI not confirmed in this pass): Holle (2016, Weather Clim. Soc. 8, 35--42;
+global lightning fatality rates), Mecikalski & Bedka (2006, MWR 134, 49--78), Goodman et al. (2013,
+GLM, Atmos. Res.). Also found and not cited: Ahmad et al. QJRMS e70303 (object-based convective-core
+nowcasting; author list not confirmed); Enno et al. 2026, AMT 19, 6681 (first year of MTG-LI); the
+authors' EGU25 abstract (Landa, Price, Reuveni; EGU25-9121).

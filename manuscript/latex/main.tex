@@ -9,8 +9,8 @@
 %% file (no \input of separate section files) -- Springer Nature's   %%
 %% submission systems expect a single manuscript file.                %%
 %%                                                                    %%
-%% STATUS: DRAFT (v2 data). Results, captions and Methods drafted     %%
-%% 2026-12-01; Intro, Discussion, Abstract, title are placeholders.   %%
+%% STATUS: DRAFT (v2 data), full text drafted 2026-12-01. Remaining:   %%
+%% author block, availability statements, TODO(author) comments.     %%
 %% -- do not compile-and-submit without replacing every placeholder. %%
 %% See manuscript/MANUSCRIPT_PLAN.md and manuscript/citations_ledger.md%%
 %% for what's still outstanding.                                     %%
@@ -34,22 +34,14 @@
 
 \begin{document}
 
-\title[Probabilistic lightning nowcasting over Central Africa]{%
-[PLACEHOLDER TITLE -- draft once Results/Discussion are finalized;
-avoid overlapping language with Dai et al. 2025's "four-hour
-thunderstorm nowcasting" framing, see FINDINGS.md F3b]}
+\title[Deep learning nowcasts of lightning over equatorial Africa]{Deep learning nowcasts of lightning over equatorial Africa from Meteosat Third Generation observations}
 
 %% [PLACEHOLDER author block -- real names/affiliations/ORCIDs not
 %% available from this sandboxed environment]
 \author*[1]{\fnm{[First]} \sur{[Author]}}\email{[email]}
 \affil*[1]{\orgdiv{[Department]}, \orgname{[Institution]}, \orgaddress{\city{Tel Aviv}, \country{Israel}}}
 
-\abstract{%
-[PLACEHOLDER -- not yet drafted, see manuscript/sections/abstract.md
-for the planned structure. Draft last, after Results/Discussion are
-finalized, per standard practice -- the abstract summarizes the paper,
-so writing it first risks having to rewrite it anyway.]
-}
+\abstract{Lightning kills people across equatorial Africa, where weather radar is scarce and numerical weather prediction has low skill at short lead times. Meteosat Third Generation now observes lightning over Africa from geostationary orbit. Here we nowcast lightning occurrence up to one hour ahead at 3-km resolution over four regions from 6 h of Lightning Imager and infrared observations, and verify seven forecast systems over ten months that follow the training period. A convolutional neural network achieves an average precision of 0.88 at +10 min and 0.66 at +60 min, whereas optical-flow extrapolation adds little to persistence. Only the deep learning models anticipate new storms: for lightning initiation, the network reaches 37 times the base rate at +60 min, mainly from the structure of the current cloud-top field. A diffusion ensemble conditioned on the network is calibrated without post-processing but adds no skill. Skill does not degrade over the test period.}
 
 \keywords{lightning nowcasting, convective initiation, Meteosat Third Generation, Lightning Imager, deep learning, ensemble forecasting, equatorial Africa}
 
@@ -57,14 +49,72 @@ so writing it first risks having to rewrite it anyway.]
 
 \section{Introduction}\label{sec:intro}
 
-[PLACEHOLDER -- not yet drafted. Needs citation verification first
-(lightning hazard statistics, Central Africa lightning climatology) --
-see manuscript/citations\_ledger.md's "not yet searched" list.
-manuscript/sections/introduction.md has the planned outline/flow.
-Requires an explicit differentiation paragraph against Dai et al.\
-2025 (FINDINGS.md F3b) -- that paper has only been seen via
-abstract/search snippets so far, needs a full read before this
-paragraph is drafted.]
+Equatorial Africa contains several of the most lightning-active locations on
+Earth \citep{albrecht2016hotspots}, and lightning there is a direct threat
+to life. Night-time thunderstorms over Lake Victoria cause boating accidents
+that kill thousands of fishermen every year \citep{thiery2017views}, and
+news reports alone document at least 28 lightning deaths in schools, fields
+and homes within the four study regions of this work during the ten months
+analysed here (Supplementary Table~2). The victims were struck in fields, in
+schools and in homes or makeshift shelters, situations in which a warning issued
+tens of minutes in advance would allow people to move to safety. Such warnings require nowcasts,
+forecasts for the next hour or so derived from the latest observations. Over
+Africa, however, numerical weather prediction has low skill even for lead
+times shorter than a day, and weather radar networks, the basis of
+nowcasting elsewhere, are largely absent \citep{roberts2022africa}.
+
+Geostationary satellites are therefore the principal source of
+observations for African nowcasting. Extrapolation of satellite-derived
+rain rates with optical flow has useful skill for long-lived West African
+mesoscale convective systems \citep{burton2022westafrica}, and machine
+learning models trained on infrared brightness temperatures now nowcast
+the initiation and intensification of tropical convection
+\citep{smith2025siinownet} and convective cores across Africa
+\citep{ahmad2026netncc}. Satellite-based deep learning models of lightning
+itself have been developed for the Americas and Europe, where lightning
+observations from geostationary orbit or dense ground networks provide the
+training targets \citep{cintineo2022lightningcast,metzl2025physical}, and
+multi-source models in Europe draw most of their skill from weather radar
+\citep{leinonen2023thunderstorm}. Over Africa, continuous lightning
+observations from geostationary orbit became available only with the
+Lightning Imager (LI) on Meteosat Third Generation (MTG)
+\citep{holmlund2021mtg}, which has provided data since July 2024 and whose
+flash detection efficiency exceeds 90\% over Africa \citep{viticchie2026li}.
+Together with the Flexible Combined Imager (FCI), which images cloud tops
+every 10~min, MTG provides the observations needed to nowcast lightning
+from space alone. To our knowledge, deep learning lightning nowcasts from
+MTG-LI have not yet been evaluated over Africa.
+
+Two questions determine the value of such nowcasts. The first is whether
+they can anticipate new storms, rather than extrapolate existing ones.
+Extrapolation methods move the current field and cannot represent the
+growth and decay of convection \citep{pulkkinen2019pysteps,ravuri2021dgmr},
+whereas lightning that begins at a previously quiet location is the
+hardest to warn for, because no lightning has yet been observed nearby.
+Whether learned models anticipate initiation from the observations, and
+which aspects of the observations carry that skill, is largely untested
+for lightning. The second question concerns the form of the forecast.
+Generative models, in particular diffusion models
+\citep{karras2022edm}, produce ensembles of plausible future fields and
+have improved probabilistic precipitation nowcasts \citep{ravuri2021dgmr},
+medium-range weather forecasts \citep{price2024gencast} and, recently,
+satellite-based thunderstorm nowcasts up to four hours ahead
+\citep{dai2025ddms}. Whether an ensemble adds skill for a sparse,
+pixel-scale hazard such as lightning, relative to a convolutional network
+that directly predicts its probability, has not been established.
+
+Here we address both questions with nowcasts of lightning occurrence at
+3-km and 10-min resolution up to one hour ahead over four regions of
+equatorial and central Africa. Seven forecast systems, from persistence and
+optical-flow extrapolation to gradient-boosted trees, convolutional
+networks and a diffusion ensemble, are verified on ten months of
+observations that follow the training period. We show that deep learning
+models retain most of their short-range skill at one hour, that they alone
+anticipate new lightning, and that this skill derives mainly from the
+structure of the current cloud-top field, supplemented by its recent
+evolution and by the history of nearby lightning. The diffusion ensemble
+provides calibrated probabilities without post-processing but does not
+exceed the skill of the network it is conditioned on.
 
 \section{Results}\label{sec:results}
 
@@ -74,8 +124,7 @@ Nowcasts were produced for four regions of $805\times805$~km: three along
 the Equator, from the Republic of the Congo and Gabon to the Lake Victoria
 basin, and one over northern Cameroon, southern Chad and north-eastern
 Nigeria (Fig.~\ref{fig:overview}a). The domain covers the Congo basin and
-the African Great Lakes, which contain several of the most lightning-active
-locations on Earth \citep{albrecht2016hotspots}. Each nowcast used the
+the African Great Lakes. Each nowcast used the
 preceding 6~h of Meteosat Third Generation (MTG) Flexible Combined Imager
 (FCI) 10.5~$\mu$m brightness temperature and Lightning Imager (LI)
 accumulated flash area (AFA), both at 10-min resolution on a 3.14~km grid,
@@ -411,15 +460,95 @@ omitted; region-by-month values are given in Supplementary Fig.~S1.}
 
 \section{Discussion}\label{sec:discussion}
 
-[PLACEHOLDER --- to be drafted after the DOI-verified literature check
-(novelty of MTG-LI nowcasting, Central African lightning hazard,
-convective-initiation precursors in geostationary infrared imagery, MTG-LI
-detection efficiency). Planned points: deep models uniquely skilful for
-initiation; physical interpretation of the attribution results; role of the
-diffusion ensemble (calibrated probabilities and scenarios, but no skill
-advantage over the CNN); limitations (MTG-LI as the only truth, detection
-efficiency, four regions, one year of training); implications for warnings
-in data-sparse regions. No separate limitations or conclusions section.]
+This study shows that lightning over equatorial Africa can be nowcast
+skilfully up to one hour ahead from geostationary observations alone. The
+deep learning models retained 72--77\% of their +10-min average precision
+at +60~min. The CNN was the most skilful system at every lead time, for
+both new and continuing lightning, and it exceeded the diffusion ensemble in
+every month and region. These
+nowcasts require no radar, no numerical weather prediction and no
+ground-based lightning network, which makes them applicable where such
+data are unavailable \citep{roberts2022africa}.
+
+The weakness of extrapolation is itself informative. Optical flow added
+little to persistence for lightning, whereas it retains useful skill for
+satellite-derived rain from West African mesoscale convective systems at
+scales of tens to hundreds of kilometres \citep{burton2022westafrica}. The
+difference reflects the scale of the target: at 3~km and over one hour,
+lightning-producing cells form, intensify and decay faster than they move,
+so that a forecast must represent their life cycle rather than their
+displacement. Deep learning models learn this life cycle from the
+observations; their skill at +60~min was more than twice that of
+extrapolation, and the gap widened with lead time.
+
+The deep models were also the only systems that anticipated new lightning.
+At +60~min, the initiation AP of the CNN was 37 times the base rate.
+Satellite-based lightning nowcasting over the United States likewise often
+gives 20~min or more of lead time before new lightning
+\citep{cintineo2022lightningcast}, and our results show that this ability
+carries over to equatorial convection observed by MTG. The input ablations
+identify where the skill originates. At +60~min, three-quarters of the
+initiation AP was retained when the infrared history was replaced by the
+current frame, indicating that the spatial structure of the present cloud
+field carries most of the information; the evolution of the cloud tops
+over the preceding hours accounted for 25--55\% of the initiation AP,
+depending on lead time, and the history of nearby lightning for about a
+third at +60~min. A per-pixel model with hand-crafted
+predictors captured the presence of a cold cloud top nearby but little else,
+and reached one-eighth of the initiation skill of the CNN. The additional
+information extracted by the CNN must therefore reside in the spatial
+arrangement of the cloud field over tens to hundreds of kilometres, such as
+the position of developing cells relative to existing convection, which a
+local predictor set does not represent. This interpretation is consistent
+with the importance of a sufficiently large receptive field for satellite
+thunderstorm nowcasting \citep{metzl2025physical}. The CNN trained on
+infrared alone achieved two-thirds of the initiation skill of the full CNN
+at +60~min, which indicates that much of the benefit could be obtained from
+imagers without a lightning instrument.
+
+The diffusion ensemble did not improve on the CNN that it is conditioned
+on. Its AP was 0.02--0.05 lower and its Brier score higher at every lead
+time. A network trained with a proper scoring rule estimates the
+probability of lightning at each pixel directly, whereas an ensemble
+estimates it from a finite number of members and must in addition represent
+the joint distribution of the whole field; for a pixel-wise probability, the
+first approach is the more efficient one. The ensemble was nevertheless
+reliable without post-processing, including for the probability of
+lightning within a given distance, which the raw neighbourhood maximum of
+the CNN probabilities underestimated. Once that maximum was recalibrated on
+validation data, however, the CNN was again better, and generating the
+ensemble required about 12,000 network evaluations per forecast,
+compared with six for the CNN. The value of generative nowcasting for
+lightning, which has been demonstrated for precipitation
+\citep{ravuri2021dgmr} and longer lead times \citep{dai2025ddms}, may
+therefore lie in properties not tested here, such as temporally coherent
+scenarios or the joint occurrence of lightning across a warning area,
+rather than in pixel-wise skill.
+
+Several limitations apply. MTG-LI served as both input and verification.
+Its flash detection efficiency is lower by day (about 70\%) than by night
+(95\%), although above 90\% over Africa as a whole \citep{viticchie2026li};
+flashes missed by LI are counted as non-events, and the lower daytime
+efficiency may contribute to the skill minimum in the late morning. LI does
+not distinguish cloud-to-ground from intra-cloud lightning, so that the
+event definition includes discharges that do not strike the ground. The
+models were trained on one year of data from four adjacent regions and
+tested on the same regions; transfer to other climates was not assessed. The
+case studies illustrate individual nowcasts but were selected with the
+help of MTG-LI observations and are not a measure of warning performance,
+which would require verification of lead times and false alarms for
+warning areas defined by users. Finally, our attribution describes the
+behaviour of the trained networks and does not establish physical
+causation.
+
+Despite these limitations, the results point to a practical route to
+lightning warnings across Africa. All inputs are available in real time
+from an operational geostationary satellite series \citep{holmlund2021mtg},
+and the CNN, with 1.45~million parameters, is inexpensive to run.
+Combining such nowcasts with dissemination systems that reach
+people outdoors, on lakes and in schools \citep{thiery2017views}
+could reduce the toll that lightning still takes in the most
+thunderstorm-prone region on Earth.
 
 \section{Methods}\label{sec:methods}
 
