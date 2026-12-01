@@ -80,3 +80,25 @@ The media-reported events used for the case-study figure are tracked separately 
 in `references_events.bib` and a draft Supplementary Table 2 in `supp_table_events.tex`. News items
 have no DOI; verification = URL opened and date/place/impacts checked against the article text.
 They are cited in the Supplementary Information, not in the main numbered reference list.
+
+## Verification pass 2026-12-01 (Methods)
+
+doi.org/Crossref still blocked from this environment; each row was checked against at least two
+independent sources showing the same DOI and bibliographic data. Re-resolve via doi.org before submission.
+
+| # | Claim it supports | Citation key | DOI | Verification | Status |
+|---|---|---|---|---|---|
+| 12 | MTG imager carries FCI and LI (Methods, data) | `holmlund2021mtg` | 10.1175/BAMS-D-19-0304.1 | Article PDF itself (BAMS May 2021, first page E990, DOI and 20 authors printed, initials as printed); ESA MTG pages (FCI + LI on MTG-I). End page not confirmed, so bib gives start page only | VERIFIED |
+| 13 | Farnebäck optical flow (Methods, reference forecasts) | `farneback2003` | 10.1007/3-540-45103-X_50 | doi.org landing page in search index; Linköping paper page (SCIA 2003, LNCS 2749, pp. 363--370); R package reference citing the same DOI | VERIFIED |
+| 14 | U-Net (Methods, CNN) | `ronneberger2015unet` | 10.1007/978-3-319-24574-4_28 | BibSonomy record (%R DOI, MICCAI 2015, pp. 234--241); Freiburg LMB page (LNCS 9351: 234--241); doi.org landing page | VERIFIED |
+| 15 | Step-wise AP avoids the optimistic linear interpolation in PR space (Methods, verification) | `davis2006pr` | 10.1145/1143844.1143874 | researchr/dblp record (ICML 2006, pp. 233--240, DOI); mlanthology (DOI); paper abstract states "in PR space it is incorrect to linearly interpolate between points" | VERIFIED |
+| 16 | Isotonic recalibration (Methods, area probabilities) | `zadrozny2002calibration` | 10.1145/775047.775151 | BibSLEIGH (KDD 2002, pp. 694--699, DOI); reference lists of arXiv 2002.10199 and arXiv 2010.00844 (same DOI and pages) | VERIFIED |
+| 17 | Brier score (Methods, verification) | `brier1950` | 10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2 | Reference list of a KoreaScience article (full DOI); Wikipedia reference (same DOI, MWR 78, 1--3) | VERIFIED |
+| 18 | Permutation importance (Methods, attribution) | `breiman2001rf` | 10.1023/A:1010933404324 | dx.doi.org landing page; BibSonomy (two records); mlanthology; ProQuest (Machine Learning 45, 5--32) | VERIFIED |
+| 19 | Effective-number weighting of the AFA loss (Methods, diffusion model) | `cui2019classbalanced` | none in bib | CVF open-access page (CVPR 2019, pp. 9268--9277, authors). IEEE DOI 10.1109/CVPR.2019.00949 seen only on mlanthology (one source), so the bib cites the CVF page instead; add the DOI once resolved | VERIFIED (no DOI) |
+| 20 | Adam optimiser (Methods, CNN) | `kingma2015adam` | 10.48550/arXiv.1412.6980 | arXiv abstract page (arXiv-issued DOI, ICLR 2015 comment); NASA ADS (same DOI) | VERIFIED |
+| 21 | AdamW (Methods, diffusion model) | `loshchilov2019adamw` | 10.48550/arXiv.1711.05101 | arXiv abstract page (arXiv-issued DOI, "Published as a conference paper at ICLR 2019"); NASA ADS | VERIFIED |
+| 2/8 (claim check) | LightningCast and Metzl et al. predict lightning OCCURRENCE (Methods, event definition) | `cintineo2022lightningcast`, `metzl2025physical` | -- | LightningCast: NOAA repository abstract and CIMSS slides ("probability of >= 1 GLM flash in the next 60 min"); Metzl et al.: arXiv 2504.09994 statement ("predicting the probability of lightning occurrence") | CHECKED |
+
+Dropped in this pass: Hamill (1999, Wea. Forecasting) for paired resampling -- DOI not confirmed by any
+source; the Methods describe the bootstrap without a citation.

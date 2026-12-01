@@ -9,8 +9,8 @@
 %% file (no \input of separate section files) -- Springer Nature's   %%
 %% submission systems expect a single manuscript file.                %%
 %%                                                                    %%
-%% STATUS: DRAFT (v2 data). Results + figure captions drafted        %%
-%% 2026-12-01; Intro, Discussion, Methods, Abstract are placeholders. %%
+%% STATUS: DRAFT (v2 data). Results, captions and Methods drafted     %%
+%% 2026-12-01; Intro, Discussion, Abstract, title are placeholders.   %%
 %% -- do not compile-and-submit without replacing every placeholder. %%
 %% See manuscript/MANUSCRIPT_PLAN.md and manuscript/citations_ledger.md%%
 %% for what's still outstanding.                                     %%
@@ -313,7 +313,8 @@ Diffusion & 6~h IR + LI + CNN probability & EDM U-Net, 50 members, 20 steps & ye
 curve) of the seven forecast systems at +10 to +60~min, with 95\% confidence
 intervals from a bootstrap over whole test sequences (shading; 1,000
 resamples, 3,672 sequences). \textbf{b}, Precision--recall curves at +60~min;
-the numbers give each system's AP. Persistence is a binary forecast; the
+the numbers give each system's AP. Persistence and optical flow are deterministic
+forecasts, ranked by the persisted or advected flash area (Methods); the
 optical-flow curves fall steeply near a recall of 0.55 because these
 forecasts assign zero probability outside the advected lightning, so higher
 recall is reached only at the trivial threshold. The dotted line marks the
@@ -422,17 +423,262 @@ in data-sparse regions. No separate limitations or conclusions section.]
 
 \section{Methods}\label{sec:methods}
 
-[PLACEHOLDER --- to be rewritten for the v2 data and models (the previous
-draft described the earlier data version and has been removed). Planned
-subsections: Data (MTG-FCI 10.5~$\mu$m, MTG-LI accumulated flash area,
-grid and world-file cropping, grid change of 20 February 2026);
-Training, validation and test periods; Forecast systems (Table~1 and
-Supplementary Table~1); Diffusion model and sampler; Verification (event
-definition, average precision, Brier score, reliability, area probabilities,
-isotonic recalibration, initiation definition); Statistical testing
-(sequence bootstrap, paired differences); Attribution (input ablation,
-permutation importance); Case-study selection (reported events,
-Supplementary Table~2).]
+\subsection*{Satellite observations}
+
+Observations from the Flexible Combined Imager (FCI) and the Lightning
+Imager (LI) on Meteosat-12, the first MTG imaging satellite
+\citep{holmlund2021mtg}, were used from 1~October 2024 to 28~August 2026.
+FCI full-disk 10.5~$\mu$m images (repeat cycle 10~min) were retrieved from
+the EUMETSAT Data Store and reprojected with the EUMETSAT Data Tailor onto a
+regular latitude--longitude grid of 0.0284$^{\circ}$ (3.14~km in latitude),
+stored as 8-bit images in which the grey level increases with brightness
+temperature, each with a world file giving its georeference. From
+20~February 2026 the reprojected grid spacing changed from 0.02839$^{\circ}$
+to 0.02849$^{\circ}$; all subsequent processing used each file's own world
+file, so that the crops and the lightning field remained co-located across
+the change. Incomplete full-disk images were discarded.
+%% TODO(author): confirm the Data Tailor product/format and the IR grey-level
+%% scaling, and whether Meteosat-12 is the satellite for the whole period.
+
+Lightning was taken from the LI Level-2 accumulated flash area (AFA)
+product, which reports, for each 2-km cell of the FCI grid and each 30-s
+accumulation, the number of flashes whose optical footprint covered the cell.
+The AFA values of each 10-min FCI repeat cycle were summed per cell, each
+cell was assigned to the 10.5~$\mu$m grid pixel containing its centre
+(geolocated from the cell's fixed-grid coordinates), and the maximum over the
+cells falling in a pixel was retained, which avoids counting the same flash
+twice in neighbouring cells. Values were stored losslessly as counts,
+truncated at 255. A pixel was labelled as having lightning when
+AFA~$\geq 1$, that is, when at least one flash covered it during the 10-min
+interval. This occurrence definition is parameter-free and matches the
+lightning-occurrence targets of comparable nowcasting
+systems \citep{cintineo2022lightningcast,metzl2025physical}.
+
+Four regions of $256\times256$ pixels ($805\times805$~km) were cut from each
+pair of images (Fig.~\ref{fig:overview}a), with upper-left corners at
+(27.98$^{\circ}$E, 4.26$^{\circ}$N), (20.02$^{\circ}$E, 4.29$^{\circ}$N),
+(11.30$^{\circ}$E, 12.09$^{\circ}$N) and (12.03$^{\circ}$E, 4.28$^{\circ}$N)
+for Regions~1--4. Pixel values were written unchanged in lossless format.
+
+\subsection*{Samples and data partition}
+
+A sample consisted of 42 consecutive frames at 10-min spacing ($\pm1$~min):
+36 input frames (6~h, ending at the forecast time $t_0$) and 6 target frames
+($t_0+10$ to $t_0+60$~min). Samples spanning a missing frame were excluded.
+Infrared values were scaled to $[0,1]$ and standardised; AFA was divided by
+255, transformed by a cube root to compress its heavy tail, and standardised.
+Means and standard deviations were computed from a random sample of
+training images pooled over the four regions. A binary lightning mask
+(AFA~$\geq 1$) was appended to each input frame, giving three channels per
+frame (infrared, transformed AFA, mask) and 108 input channels per sample.
+
+The data were partitioned chronologically. Samples starting before
+1~November 2025 formed the training period; within each region, the first
+80\% of them were used for training and the last 20\% for validation, with a
+gap of one sample length between the two so that no validation sample shared
+a frame with a training sample. Training samples overlapped (stride of one
+frame). The test period, from 1~November 2025 to 28~August 2026, was not
+used for any training or model choice. Test samples were taken without
+overlap (stride of 42 frames), which yielded 918 samples per region and
+3,672 in total. Training was not augmented by mirroring, because the
+predominantly westward propagation of convective systems over the region
+would not be preserved.
+
+Lightning-active scenes were oversampled during training for all learned
+systems: samples in which the fraction of lightning pixels in the last input
+frame exceeded the 75th percentile were drawn five times more often. The
+selection uses the input, not the target, so that the conditional
+distribution of the future given the past is not altered.
+
+\subsection*{Reference forecasts}
+
+Persistence kept the AFA field at $t_0$ unchanged for all lead times. The two
+optical-flow forecasts followed the semi-Lagrangian extrapolation used in
+pySTEPS \citep{pulkkinen2019pysteps}: a dense motion field was estimated by
+the Farneb\"ack method \citep{farneback2003} (three pyramid levels, scale
+0.5, window of 15 pixels, three iterations, polynomial neighbourhood of
+5 pixels with $\sigma=1.2$) between the last two input frames of either the
+transformed AFA (optical flow, LI) or the infrared image (optical flow, IR),
+held constant in time, and used to advect the AFA field at $t_0$ backwards
+along the flow with bilinear interpolation. Both forecasts are
+deterministic; for the precision--recall analysis, pixels were ranked by the
+persisted or advected AFA value.
+
+LightGBM \citep{ke2017lightgbm} was trained on 19 per-pixel predictors
+computed from the 6-h input, following the approach of a previous
+lightning nowcasting study \citep{song2023lightning}: the current infrared
+value; its mean, standard deviation, minimum and maximum over 6~h; its
+change over 30~min and 2~h; its mean and minimum in the surrounding
+$9\times9$ pixels ($28\times28$~km); the current AFA and lightning
+occurrence; lightning occurrence within the last 30~min; the number and
+fraction of input frames with lightning; the time since the last lightning;
+the maximum AFA, the fraction of lightning pixels and the maximum AFA over the
+last 30~min in the surrounding $9\times9$ pixels; and the lead time. The
+predictors do not include position, so that the model cannot learn
+region-specific geography. Training used 1,500 randomly selected pixels per
+sample and lead time, a binary logarithmic loss, 63 leaves per tree, a
+learning rate of 0.05, at least 100 samples per leaf, feature and bagging
+fractions of 0.8, and early stopping on the validation average precision
+after 50 rounds without improvement, which retained 518 trees.
+
+\subsection*{Convolutional neural network}
+
+The CNN is a U-Net \citep{ronneberger2015unet} with four resolution levels
+(24, 48, 48 and 96 channels), one residual block per level and no attention,
+with 1.45~million parameters (Table~\ref{tab:models}; Supplementary
+Table~1). Its design follows the lightweight networks of recent satellite
+lightning nowcasting studies \citep{cintineo2022lightningcast,metzl2025physical},
+but a single network serves all lead times: the lead time enters through a
+sinusoidal embedding that modulates the group normalisation of every
+residual block, and the network outputs a logit for the occurrence of
+lightning at each pixel. The network was trained with binary cross-entropy
+on a lead time drawn uniformly for each sample, with the Adam optimiser
+\citep{kingma2015adam} (learning rate $2\times10^{-4}$, weight decay
+$10^{-4}$, batch size 16), a reduction of the learning rate by a factor of
+ten after five epochs without improvement of the validation loss, and early
+stopping after 20 such epochs (at most 150 epochs). The weights with the
+lowest validation loss were retained. The infrared-only CNN is identical
+except that its input contains the 36 infrared frames only (1.43~million
+parameters).
+
+\subsection*{Diffusion ensemble}
+
+The diffusion model generates the change of the infrared and transformed
+AFA fields between $t_0$ and a lead time, conditioned on the 6-h input. It
+follows the EDM formulation \citep{karras2022edm}: a denoising network
+$D_\theta(\mathbf{x};\sigma)$ is trained to recover a target $\mathbf{y}$
+from $\mathbf{x}=\mathbf{y}+\sigma\boldsymbol{\epsilon}$, with
+$\ln\sigma\sim\mathcal{N}(-1.2,1.2^2)$, the EDM preconditioning and loss
+weighting, and $\sigma_\mathrm{data}=0.66$, the root-mean-square of the
+standardised targets in the training data. The network is a U-Net with
+four resolution levels (64, 128, 192 and 256 channels), two residual blocks
+per level, self-attention at $64\times64$ and $32\times32$ pixels and
+dropout of 0.1 (21.8~million parameters). Its input is the noisy target
+concatenated with the 108 input channels and with the probability
+forecast by the CNN for the same lead time; the noise level and the lead
+time enter through sinusoidal embeddings that modulate the normalisation
+layers. The CNN is frozen and supplies its probability as an additional
+conditioning field. The squared error of the AFA channel was weighted per
+sample, inversely to the effective number \citep{cui2019classbalanced} of
+lightning pixels in the last input frame (weight 20 at the mean
+training-set lightning fraction of 3.6\%, bounded between 1 and 200), to
+counter the sparsity of lightning.
+
+The model was first trained without the CNN input, with AdamW
+\citep{loshchilov2019adamw} (learning rate $2\times10^{-4}$ with cosine
+decay, batch size 16, gradient clipping at 1.0, mixed precision on two
+GPUs) and an exponential moving average of the weights (decay 0.999991).
+The CNN probability was then added as an input channel with weights
+initialised to zero, and the model was fine-tuned from the averaged weights
+for 30 epochs (learning rate $10^{-4}$). The averaged weights with the lowest
+validation loss were used. Conditioning on the CNN raised the validation
+average precision at every lead time (by 0.004--0.046) relative to the
+model without it.
+%% TODO(author): number of epochs of the first (unconditioned) training run,
+%% GPU type, and wall-clock time.
+
+Forecasts were generated with the stochastic second-order EDM sampler
+\citep{karras2022edm} with 20 steps from $\sigma=80$ to $0.002$ ($\rho=7$),
+stochasticity $S_\mathrm{churn}=8.3$ (applied for $0.05\leq\sigma\leq50$) and
+$S_\mathrm{noise}=1.003$, without classifier-free guidance. These settings
+were chosen on 96 validation samples among guidance scales of 1.0, 1.5 and
+2.0 and $S_\mathrm{churn}$ of 0, 4 and 8.3, by average precision and Brier
+score. Each of the 50 members was generated from independent noise, and each
+lead time was generated separately; the members are therefore samples of the
+field at a given lead time, not coherent 1-h trajectories, and no quantity
+combining several lead times of a member was computed. Generated fields were
+transformed back to AFA, and the probability of lightning at a pixel was the
+fraction of members with AFA~$\geq 1$. Increasing the ensemble from 30 to 50
+members raised the validation average precision by 0.004--0.02, whereas
+doubling the number of steps changed it by about 0.005.
+
+\subsection*{Verification}
+
+All systems were verified on the same 3,672 test samples and on the same
+4,096 pixels of each image (every 16th pixel in row-major order), that is,
+on 15.0~million pixels per lead time. The average precision (AP) was
+computed from all pixels and samples pooled, as the step-wise area under the
+precision--recall curve, without the linear interpolation between operating
+points that overestimates the area for forecasts with few distinct
+values \citep{davis2006pr}. The AP of a forecast without skill equals the
+base rate. The Brier score \citep{brier1950} was computed for the
+probabilistic systems, and the Brier skill score relative to a constant
+forecast of the observed base rate at each lead time. Reliability diagrams
+use ten equal-width probability bins; bins with fewer than 100 forecasts are
+not shown.
+
+For the initiation analysis, pixels were divided into those without
+lightning within 20~km (6~pixels, maximum norm) in any of the last three
+input frames ($t_0-20$ to $t_0$) and all others. Lightning at a pixel of the
+first group is initiation; lightning at a pixel of the second group is the
+continuation of existing activity. AP and base rate were computed separately
+within each group. Local solar time was obtained from UTC and the
+longitude of the region centre. Groups by hour, month and region were
+scored by pooling their pixels.
+
+The probability of lightning anywhere within a distance $r$ of a pixel was
+evaluated for square neighbourhoods of half-width $r=6.3$, 9.4, 18.8, 40.8
+and 81.6~km (2, 3, 6, 13 and 26 pixels), on every fourth pixel in each
+direction. For the ensemble, it is the fraction of members with lightning
+in the neighbourhood. For the CNN, the neighbourhood maximum of the pixel
+probabilities was used, both as issued and after isotonic
+recalibration \citep{zadrozny2002calibration} fitted separately for each
+radius and lead time on 800 validation samples. The frequency bias is the
+mean forecast probability divided by the observed frequency.
+
+\subsection*{Statistical testing}
+
+Pixels of one scene are strongly correlated, so uncertainty was estimated
+by resampling whole test samples. For each score, 1,000 bootstrap
+replicates were drawn by resampling the 3,672 samples with replacement and
+recomputing the score from the pooled pixels of the drawn samples; 95\%
+confidence intervals are the 2.5th and 97.5th percentiles. Differences
+between two systems were evaluated with the same resampled samples for both
+(paired bootstrap), and are called significant when the 95\% interval of the
+difference excludes zero.
+
+\subsection*{Attribution}
+
+The CNN was evaluated on all test samples with parts of its input
+replaced over the full 6-h window: the infrared or lightning frames
+(including the mask) taken from another test sample of the same region
+(swap), or every infrared or lightning frame replaced by the frame at $t_0$
+(frozen), which removes the history while preserving the current state.
+Initiation pixels were defined from the original input, and AP was computed
+on every fourth pixel in each direction. Permutation importance
+\citep{breiman2001rf} of the LightGBM predictors was computed on every
+fourth test sample and every fourth pixel in each direction
+(5.65~million pixels over all lead times): each predictor, and each group
+of related predictors jointly, was permuted within each lead time, and the
+decrease in AP (lead times pooled) was averaged over three permutations.
+Because lightning-neighbourhood predictors are zero by construction at
+initiation pixels, their permutation at those pixels introduces impossible
+values; initiation importance is therefore interpreted for the cloud-top
+predictors only.
+
+\subsection*{Case studies}
+
+Lightning events that caused casualties inside the study regions during
+the test period were compiled from news reports, together with two fatal
+boat accidents in windstorms on Lake Victoria (Supplementary Table~2).
+Impacts are given as reported; where sources disagree, the range is given.
+Each event was located at the reported town or sub-county centre and
+searched for MTG-LI lightning within 25~km (30--40~km where the location was
+less certain). Where a time was reported, the forecast time $t_0$ was
+restricted such that the forecast hour contained the middle of the reported
+time window; otherwise the forecast hour was required to lie within the
+reported day. Among the permitted forecast times, the one with the most
+lightning pixels near the event during the forecast hour was selected.
+Four events with fatalities, three in Region~1 and one in Region~3, are
+shown in Fig.~\ref{fig:cases}.
+%% TODO(author): state why these four were chosen among the ten (e.g. reported
+%% time, number of fatalities, independent sources).
+
+\subsection*{Software}
+
+The models were implemented in PyTorch; verification used scikit-learn,
+LightGBM and OpenCV.
+%% TODO(author): versions, and the hardware used for training and inference.
 
 
 \backmatter

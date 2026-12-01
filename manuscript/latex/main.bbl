@@ -1,4 +1,4 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 \expandafter\ifx\csname url\endcsname\relax
   \def\url#1{\burl{#1}}\fi
 \expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
@@ -11,7 +11,7 @@
 \bibinfo{author}{Albrecht, R.~I.}, \bibinfo{author}{Goodman, S.~J.},
   \bibinfo{author}{Buechler, D.~E.}, \bibinfo{author}{Blakeslee, R.~J.} \&
   \bibinfo{author}{Christian, H.~J.}
-\newblock \bibinfo{title}{Where are the lightning hotspots on earth?}
+\newblock \bibinfo{title}{Where are the lightning hotspots on {Earth}?}
 \newblock \emph{\bibinfo{journal}{Bulletin of the American Meteorological
   Society}} \textbf{\bibinfo{volume}{97}}, \bibinfo{pages}{2051--2068}
   (\bibinfo{year}{2016}).
@@ -49,5 +49,100 @@
   generative models}.
 \newblock \emph{\bibinfo{journal}{Advances in Neural Information Processing
   Systems 35 (NeurIPS 2022)}}  (\bibinfo{year}{2022}).
+
+\bibitem{holmlund2021mtg}
+\bibinfo{author}{Holmlund, K.} \emph{et~al.}
+\newblock \bibinfo{title}{{Meteosat Third Generation} ({MTG}): Continuation and
+  innovation of observations from geostationary orbit}.
+\newblock \emph{\bibinfo{journal}{Bulletin of the American Meteorological
+  Society}} \textbf{\bibinfo{volume}{102}}, \bibinfo{pages}{E990}
+  (\bibinfo{year}{2021}).
+
+\bibitem{cintineo2022lightningcast}
+\bibinfo{author}{Cintineo, J.~L.}, \bibinfo{author}{Pavolonis, M.~J.} \&
+  \bibinfo{author}{Sieglaff, J.~M.}
+\newblock \bibinfo{title}{{ProbSevere LightningCast}: A deep-learning model for
+  satellite-based lightning nowcasting}.
+\newblock \emph{\bibinfo{journal}{Weather and Forecasting}}
+  \textbf{\bibinfo{volume}{37}}, \bibinfo{pages}{1239--1257}
+  (\bibinfo{year}{2022}).
+
+\bibitem{farneback2003}
+\bibinfo{author}{Farneb{\"a}ck, G.}
+\newblock \bibinfo{title}{Two-frame motion estimation based on polynomial
+  expansion}.
+\newblock \emph{\bibinfo{journal}{Image Analysis, SCIA 2003, Lecture Notes in
+  Computer Science}} \textbf{\bibinfo{volume}{2749}}, \bibinfo{pages}{363--370}
+  (\bibinfo{year}{2003}).
+
+\bibitem{song2023lightning}
+\bibinfo{author}{Song, G.}, \bibinfo{author}{Li, S.} \& \bibinfo{author}{Xing,
+  J.}
+\newblock \bibinfo{title}{Lightning nowcasting with aerosol-informed machine
+  learning and satellite-enriched dataset}.
+\newblock \emph{\bibinfo{journal}{npj Climate and Atmospheric Science}}
+  \textbf{\bibinfo{volume}{6}}, \bibinfo{pages}{126} (\bibinfo{year}{2023}).
+
+\bibitem{ronneberger2015unet}
+\bibinfo{author}{Ronneberger, O.}, \bibinfo{author}{Fischer, P.} \&
+  \bibinfo{author}{Brox, T.}
+\newblock \bibinfo{title}{{U-Net}: Convolutional networks for biomedical image
+  segmentation}.
+\newblock \emph{\bibinfo{journal}{Medical Image Computing and Computer-Assisted
+  Intervention, MICCAI 2015, Lecture Notes in Computer Science}}
+  \textbf{\bibinfo{volume}{9351}}, \bibinfo{pages}{234--241}
+  (\bibinfo{year}{2015}).
+
+\bibitem{kingma2015adam}
+\bibinfo{author}{Kingma, D.~P.} \& \bibinfo{author}{Ba, J.}
+\newblock \bibinfo{title}{Adam: A method for stochastic optimization}.
+\newblock \emph{\bibinfo{journal}{3rd International Conference on Learning
+  Representations (ICLR 2015)}}  (\bibinfo{year}{2015}).
+
+\bibitem{cui2019classbalanced}
+\bibinfo{author}{Cui, Y.}, \bibinfo{author}{Jia, M.}, \bibinfo{author}{Lin,
+  T.-Y.}, \bibinfo{author}{Song, Y.} \& \bibinfo{author}{Belongie, S.}
+\newblock \bibinfo{title}{Class-balanced loss based on effective number of
+  samples}.
+\newblock \emph{\bibinfo{journal}{Proceedings of the IEEE/CVF Conference on
+  Computer Vision and Pattern Recognition (CVPR 2019)}}
+  \bibinfo{pages}{9268--9277} (\bibinfo{year}{2019}).
+\newblock
+  \urlprefix\url{https://openaccess.thecvf.com/content_CVPR_2019/html/Cui_Class-Balanced_Loss_Based_on_Effective_Number_of_Samples_CVPR_2019_paper.html}.
+
+\bibitem{loshchilov2019adamw}
+\bibinfo{author}{Loshchilov, I.} \& \bibinfo{author}{Hutter, F.}
+\newblock \bibinfo{title}{Decoupled weight decay regularization}.
+\newblock \emph{\bibinfo{journal}{7th International Conference on Learning
+  Representations (ICLR 2019)}}  (\bibinfo{year}{2019}).
+
+\bibitem{davis2006pr}
+\bibinfo{author}{Davis, J.} \& \bibinfo{author}{Goadrich, M.}
+\newblock \bibinfo{title}{The relationship between precision-recall and {ROC}
+  curves}.
+\newblock \emph{\bibinfo{journal}{Proceedings of the 23rd International
+  Conference on Machine Learning (ICML 2006)}} \bibinfo{pages}{233--240}
+  (\bibinfo{year}{2006}).
+
+\bibitem{brier1950}
+\bibinfo{author}{Brier, G.~W.}
+\newblock \bibinfo{title}{Verification of forecasts expressed in terms of
+  probability}.
+\newblock \emph{\bibinfo{journal}{Monthly Weather Review}}
+  \textbf{\bibinfo{volume}{78}}, \bibinfo{pages}{1--3} (\bibinfo{year}{1950}).
+
+\bibitem{zadrozny2002calibration}
+\bibinfo{author}{Zadrozny, B.} \& \bibinfo{author}{Elkan, C.}
+\newblock \bibinfo{title}{Transforming classifier scores into accurate
+  multiclass probability estimates}.
+\newblock \emph{\bibinfo{journal}{Proceedings of the Eighth ACM SIGKDD
+  International Conference on Knowledge Discovery and Data Mining (KDD 2002)}}
+  \bibinfo{pages}{694--699} (\bibinfo{year}{2002}).
+
+\bibitem{breiman2001rf}
+\bibinfo{author}{Breiman, L.}
+\newblock \bibinfo{title}{Random forests}.
+\newblock \emph{\bibinfo{journal}{Machine Learning}}
+  \textbf{\bibinfo{volume}{45}}, \bibinfo{pages}{5--32} (\bibinfo{year}{2001}).
 
 \end{thebibliography}
