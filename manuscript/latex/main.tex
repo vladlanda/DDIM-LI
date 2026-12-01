@@ -555,19 +555,29 @@ thunderstorm-prone region on Earth.
 \subsection*{Satellite observations}
 
 Observations from the Flexible Combined Imager (FCI) and the Lightning
-Imager (LI) on Meteosat-12, the first MTG imaging satellite
+Imager (LI) on Meteosat-12 (MTG-I1), the first MTG imaging satellite
 \citep{holmlund2021mtg}, were used from 1~October 2024 to 28~August 2026.
+Data before the satellite's entry into operational service (31~October 2024
+for LI, 4~December 2024 for FCI) are pre-operational and lie within the
+training period; the test period contains operational data only.
 FCI full-disk 10.5~$\mu$m images (repeat cycle 10~min) were retrieved from
 the EUMETSAT Data Store and reprojected with the EUMETSAT Data Tailor onto a
 regular latitude--longitude grid of 0.0284$^{\circ}$ (3.14~km in latitude),
-stored as 8-bit images in which the grey level increases with brightness
-temperature, each with a world file giving its georeference. From
+stored as 8-bit images, each with a world file giving its georeference. The
+grey level increases with brightness temperature through a mapping that is
+the same for all images and saturates at both ends: the lowest level is
+reached by the coldest cloud tops in nearly every image, and the highest
+level by hot land surfaces in daytime but not at night. From
 20~February 2026 the reprojected grid spacing changed from 0.02839$^{\circ}$
 to 0.02849$^{\circ}$; all subsequent processing used each file's own world
 file, so that the crops and the lightning field remained co-located across
 the change. Incomplete full-disk images were discarded.
-%% TODO(author): confirm the Data Tailor product/format and the IR grey-level
-%% scaling, and whether Meteosat-12 is the satellite for the whole period.
+%% Evidence for the fixed, saturating mapping (2026-12-01, 494 full-disk files,
+%% box 40S-40N, 40W-40E): grey 0 present in 485 files (median 195 px at 0);
+%% grey 255 in 416 files; every file whose box maximum is < 230 is a night-time
+%% image (18:20-06:30 UTC), which a per-image min-max stretch would not produce.
+%% TODO(author): the brightness-temperature range of the mapping (compare one
+%% JPEG with its Level-1c file), then state it here.
 
 Lightning was taken from the LI Level-2 accumulated flash area (AFA)
 product, which reports, for each 2-km cell of the FCI grid and each 30-s
