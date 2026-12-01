@@ -1,7 +1,6 @@
 name,label,date,start_utc,end_utc,lat,lon,radius_km,type,impact,source_keys
 ngoma_rwanda_20260104,"Ngoma, Rwanda",2026-01-04,15:00,16:00,-2.33,30.68,25,lightning,"9 killed, 6 injured; farmers sheltering in a port-guard house, Jarama Sector (~17:30 local); no damage to infrastructure or property reported",nyandwi2026ngoma;igihe2026ngoma
 oyam_uganda_20260217,"Oyam, Uganda",2026-02-17,12:30,13:30,2.23,32.36,25,lightning,"1 teacher killed, 16-18 pupils injured in a classroom, Kamdini sub-county (~16:00 local)",apunyo2026oyam;monitor2026oyam
-ngoma_rwanda_20260413,"Ngoma, Rwanda",2026-04-13,,,-2.17,30.53,30,lightning,"1 killed, 26 injured, Gashanda Sector",nkangura2026ngoma
 kabale_uganda_20260503,"Kabale, Uganda",2026-05-03,13:30,15:00,-1.33,29.95,25,lightning,"3 children killed sheltering in a home kitchen during a heavy downpour, Buhara sub-county (~17:00 local); 7 further deaths in Burera, Rubavu and Rutsiro districts (Rwanda) the same day",nantaba2026kabale;havugarurema2026rwanda
 ganye_nigeria_20260719,"Ganye, Nigeria",2026-07-19,,,8.43,12.07,30,lightning,"6 children killed, 4 injured while harvesting groundnuts during a heavy downpour, Dadiri-Tirgali village; no damage reported",dankano2026ganye
 maracha_uganda_20260801,"Maracha, Uganda",2026-08-01,03:00,09:00,3.28,30.93,25,lightning,"6 members of one family killed during a morning downpour, Oleba Town Council",monitor2026maracha
