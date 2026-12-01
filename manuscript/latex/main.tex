@@ -9,7 +9,8 @@
 %% file (no \input of separate section files) -- Springer Nature's   %%
 %% submission systems expect a single manuscript file.                %%
 %%                                                                    %%
-%% STATUS: DRAFT. Sections marked [PLACEHOLDER] are not yet written  %%
+%% STATUS: DRAFT (v2 data). Results + figure captions drafted        %%
+%% 2026-12-01; Intro, Discussion, Methods, Abstract are placeholders. %%
 %% -- do not compile-and-submit without replacing every placeholder. %%
 %% See manuscript/MANUSCRIPT_PLAN.md and manuscript/citations_ledger.md%%
 %% for what's still outstanding.                                     %%
@@ -50,7 +51,7 @@ finalized, per standard practice -- the abstract summarizes the paper,
 so writing it first risks having to rewrite it anyway.]
 }
 
-\keywords{lightning nowcasting, diffusion model, probabilistic forecasting, satellite remote sensing, Central Africa, deep learning}
+\keywords{lightning nowcasting, convective initiation, Meteosat Third Generation, Lightning Imager, deep learning, ensemble forecasting, equatorial Africa}
 
 \maketitle
 
@@ -67,369 +68,372 @@ paragraph is drafted.]
 
 \section{Results}\label{sec:results}
 
-We developed a probabilistic lightning nowcasting system based on the
-elucidated diffusion model (EDM) framework \citep{karras2022edm},
-trained on infrared brightness temperature and lightning-imager
-observations from the MTG-FCI geostationary instrument over four
-regions of Central Africa. The model takes a 6-hour observation history
-(36 frames at 10-minute resolution) as context and generates a
-probabilistic forecast of lightning occurrence over the following hour
-(six 10-minute steps), sampled as an ensemble of 50 physically
-plausible realizations per forecast (Fig.~\ref{fig:overview}).
+\subsection*{A ten-month independent test across equatorial Africa}
 
-\begin{figure}[t]
+Nowcasts were produced for four regions of $805\times805$~km: three along
+the Equator, from the Republic of the Congo and Gabon to the Lake Victoria
+basin, and one over northern Cameroon, southern Chad and north-eastern
+Nigeria (Fig.~\ref{fig:overview}a). The domain covers the Congo basin and
+the African Great Lakes, which contain several of the most lightning-active
+locations on Earth \citep{albrecht2016hotspots}. Each nowcast used the
+preceding 6~h of Meteosat Third Generation (MTG) Flexible Combined Imager
+(FCI) 10.5~$\mu$m brightness temperature and Lightning Imager (LI)
+accumulated flash area (AFA), both at 10-min resolution on a 3.14~km grid,
+and predicted the probability of lightning (AFA~$\geq 1$) at six lead times
+from +10 to +60~min (Fig.~\ref{fig:overview}d). Seven forecast systems were
+compared (Table~\ref{tab:models}): persistence, optical-flow extrapolation
+of lightning driven by lightning or by infrared motion, gradient-boosted
+trees (LightGBM) on hand-crafted predictors, a convolutional neural network
+(CNN) trained with and without lightning input, and a 50-member diffusion
+ensemble conditioned on the CNN probability. All systems were verified on
+the same 3,672 non-overlapping sequences from 1~November 2025 to
+28~August 2026, a period that begins after the last training sample and
+covers the dry and wet seasons of every region.
+
+Lightning was detected in 3.5\% of the verified pixels, with a pronounced
+diurnal and seasonal modulation (Fig.~\ref{fig:overview}b,c). In all four
+regions, lightning frequency was lowest at 09--10 local solar time (LST;
+0.4--1.3\% of pixels) and highest at 16--19~LST (5.2--10.1\%). The three
+near-equatorial regions were active throughout the year (1.5--6.0\% of pixels
+in every month), whereas the northern region was almost free of lightning in
+December and January ($<0.1\%$) and reached 4.5--4.7\% from June to August.
+The test period therefore spans contrasting regimes, from the near-absence
+of lightning in the northern dry season to year-round equatorial convection.
+
+\subsection*{Deep learning nowcasts retain skill that extrapolation loses}
+
+The CNN achieved the highest average precision (AP; the area under the
+precision--recall curve) at every lead time, decreasing from 0.876 (95\%
+confidence interval 0.873--0.879) at +10~min to 0.662 (0.654--0.670) at
++60~min (Fig.~\ref{fig:headline}a). The diffusion ensemble ranked second at
+every lead time (0.856 to 0.613); its deficit relative to the CNN grew from
+0.021 to 0.050 and was significant at all leads in a paired sequence-level
+bootstrap. LightGBM was nearly as skilful as the deep models at +10~min
+(0.850) but lost skill rapidly with lead time (0.461 at +60~min).
+Optical-flow extrapolation added little to persistence: at +60~min it
+reached 0.328 (lightning-driven) and 0.305 (infrared-driven), compared with
+0.262 for persistence and a base rate of 0.035. Over one hour, the growth and
+decay of lightning-producing cells therefore limited predictability more
+than their displacement.
+
+The models differed most in how much of their short-range skill they
+retained (Fig.~\ref{fig:headline}c). At +60~min, the CNN retained 76\% of its
++10-min AP and the diffusion ensemble 72\%, compared with 54\% for LightGBM,
+41--45\% for optical flow and 38\% for persistence. The CNN trained on
+infrared alone started lower (0.710 at +10~min, below both optical-flow
+methods) but decayed most slowly (77\% retained). It exceeded both
+optical-flow methods from +20~min and LightGBM from +50~min (0.549 versus
+0.461 at +60~min), without any knowledge of where lightning had occurred. The
+precision--recall curves at +60~min (Fig.~\ref{fig:headline}b) show the CNN
+with higher precision than every other model at every recall between
+0.01 and 0.99 (Supplementary Fig.~S2 for all lead times).
+
+\subsection*{Nowcasts of lightning events that caused fatalities}
+
+Four lightning events reported in the media during the test period were
+used to examine individual nowcasts (Fig.~\ref{fig:cases};
+Supplementary Table~2): a strike that killed nine people in Ngoma, Rwanda
+(4~January 2026), a classroom strike that killed a teacher and injured
+16--18 pupils in Oyam, Uganda (17~February 2026), a strike that killed
+three children in Kabale, Uganda (3~May 2026), and a strike that killed six
+children in Ganye, Nigeria (19~July 2026). For each event, the forecast time
+was chosen such that the forecast hour contained the reported time of the
+strike, where known (Methods). In all four cases, MTG-LI recorded lightning
+within the forecast hour at the reported location, and both the ensemble and
+the CNN assigned elevated probabilities there at +30 and +60~min. Lightning
+was already active near the reported locations at the forecast time, so
+these events illustrate the continuation of existing storms rather than
+storm initiation. Scene-wide AP at +60~min ranged from 0.48 to 0.64 for the
+ensemble and from 0.53 to 0.69 for the CNN, comparable to the test-set
+averages (0.613 and 0.662).
+
+\subsection*{Only the deep learning models anticipate new storms}
+
+Lightning was split into initiation, defined as lightning at a pixel with no
+lightning within 20~km during the preceding 30~min, and continuation of
+existing activity (Fig.~\ref{fig:regimes}). Initiation accounted for about
+2\% of lightning pixels at +10~min and 17\% at +60~min, with base rates of
+0.0007 and 0.0066, respectively. Persistence, which never forecasts lightning
+at initiation pixels, scored exactly the base rate, and optical-flow
+extrapolation remained within a factor of three of it (AP 0.014--0.019 at
++60~min). LightGBM reached 0.029 at +60~min. The deep models were the only
+ones with substantial skill: at +60~min, the initiation AP of the CNN was
+0.247, 37 times the base rate, followed by the diffusion ensemble (0.185) and
+the infrared-only CNN (0.165), whose skill was comparable to that of the
+ensemble from +10 to +30~min. For continuing lightning
+(Fig.~\ref{fig:regimes}b), all models started from high AP (0.73--0.89 at
++10~min, base rate about 0.3), and the ranking at +60~min reproduced the
+overall result (CNN 0.727, diffusion 0.689, infrared-only CNN 0.617,
+LightGBM 0.535).
+
+\subsection*{Initiation skill originates in the structure and evolution of cloud tops}
+
+To identify the sources of this skill, the trained CNN was evaluated with
+parts of its 6-h input replaced (Fig.~\ref{fig:attribution}a,b). Replacing
+the infrared sequence with that of another scene from the same region removed
+89\% of the initiation AP at +10~min and 64\% at +60~min (0.243 to 0.087).
+Holding the infrared input fixed at the current frame, which removes the
+cloud-top evolution but preserves the present cloud field, removed 55\% at
++10~min and 25\% at +60~min; even then, the CNN retained an initiation AP of
+0.182 at +60~min, six times that of LightGBM. Holding the lightning input
+fixed at the current frame removed 32\% of the initiation AP at +60~min.
+Consistent with these ablations, the CNN trained without lightning input
+achieved 67\% of the initiation AP of the full CNN at +60~min. Most of the
+initiation skill thus derives from the spatial structure of the current
+cloud-top field; its recent evolution (25--55\% of the initiation AP,
+depending on lead time) and the history of nearby lightning (25--32\%) add
+substantially to it. These contributions are not additive, because the
+ablations alter the inputs of a single trained network.
+
+The permutation importance of the LightGBM predictors gives a complementary,
+predictor-level view (Fig.~\ref{fig:attribution}c). For all pixels,
+lightning predictors dominated: shuffling them reduced the AP (all leads
+pooled) from 0.669 by 0.584, compared with 0.044 for all cloud-top
+predictors. The most important single predictors were the current lightning
+intensity within about 13~km (0.183) and lightning within 13~km during the
+preceding 30~min (0.094). At initiation pixels, the coldest cloud top within
+about 13~km accounted for most of the AP (a reduction of 0.017 from 0.023),
+whereas 30-min and 2-h cloud-top cooling trends contributed little. A
+per-pixel model therefore captures the presence of a cold cloud top nearby,
+whereas the CNN, which sees the full cloud field, extracts substantially more
+initiation skill from the same observations.
+
+\subsection*{Ensemble probabilities are reliable without post-processing}
+
+The probabilities of the CNN, the diffusion ensemble and LightGBM were
+reliable at all lead times, lying close to the diagonal of the reliability
+diagram (Fig.~\ref{fig:calibration}a; Supplementary Fig.~S3). The
+infrared-only CNN over-forecast at probabilities above about 0.3; at
++60~min, forecasts of 0.55 verified at 0.47 and forecasts of 0.85 at 0.75.
+The Brier score ranked the models consistently at every lead time (CNN $<$
+diffusion $<$ LightGBM; all paired differences significant), with Brier skill
+scores relative to climatology decreasing from 0.68 to 0.45 for the CNN,
+from 0.67 to 0.42 for the diffusion ensemble and from 0.65 to 0.30 for
+LightGBM between +10 and +60~min (Fig.~\ref{fig:calibration}b).
+
+The ensemble offers a direct estimate of the probability of lightning
+anywhere within a radius $r$, which a pixel-wise forecast does not provide
+(Fig.~\ref{fig:calibration}c; Supplementary Fig.~S4). Taking the
+neighbourhood maximum of the CNN probability under-forecast this quantity
+(frequency bias 0.69--0.91) and gave a higher Brier score than the
+ensemble for $r \geq 19$~km (at 82~km and +60~min, 0.0715 versus 0.0587),
+whereas the ensemble was nearly unbiased (0.94--0.99). After isotonic
+recalibration fitted on the validation period, however, the CNN
+neighbourhood maximum outperformed the ensemble at every radius and lead time
+(0.0572 versus 0.0587 at 82~km and +60~min; differences of 0.0005--0.0015, all
+significant). The value of the ensemble for area probabilities therefore lies
+in providing calibrated estimates without post-processing, rather than in
+additional predictive information.
+
+\subsection*{Skill holds through the diurnal cycle, the seasons and across regions}
+
+Skill varied systematically with the time of day (Fig.~\ref{fig:stability}a).
+AP was highest for forecasts issued at night and in the early evening (CNN
+0.77--0.80) and lowest for those issued between 09 and 12~LST (CNN 0.67,
+diffusion 0.63). This minimum coincides with the lowest lightning frequency
+of the day and with the largest share of new storms, 19\% of lightning pixels
+at 11--12~LST compared with 6--9\% at night (Fig.~\ref{fig:stability}b).
+Morning and midday convective initiation is therefore the hardest situation
+for all models.
+
+Skill did not degrade over the ten months after training
+(Fig.~\ref{fig:stability}c; Supplementary Fig.~S1): the monthly AP of the
+diffusion ensemble was 0.737 in November 2025 and 0.742 in August 2026, and
+that of the CNN 0.774 and 0.775. No step change occurred at the change of
+the FCI infrared grid on 20 February 2026. March was the weakest month for
+all models (diffusion 0.695, CNN 0.730). The eastern region, which contains
+the Rift Valley highlands and Lake Victoria, was the most difficult in every
+month (AP over the test period: diffusion 0.672, CNN 0.707), and the
+central Congo basin region the easiest (0.765 and 0.799). In the northern
+region, skill during the wet season (diffusion 0.69--0.75 from March to
+August) matched that of the equatorial regions; its December and January
+values rest on fewer than 1,000 lightning pixels and are not interpreted.
+The CNN--diffusion difference was stable at 0.032--0.041 across all hours,
+months and regions.
+
+%% ----------------------------------------------------------------------
+%% Figures (embedded near first reference for draft review; at submission
+%% they are also uploaded as separate files).
+%% ----------------------------------------------------------------------
+
+\begin{figure}[p]
 \centering
-\includegraphics[width=0.85\textwidth]{../figures/fig1_overview.png}
-\caption{\textbf{Study overview.} (a) Study region: four test areas
-within Central Africa. (b) Model schematic: 6-hour observation context
-processed by the EDM diffusion model, sampled as an ensemble of
-physically plausible forecast realizations.}
+\includegraphics[width=\textwidth]{../figures/fig1_regions_climatology_method.pdf}
+\caption{\textbf{Study regions, lightning climatology and forecasting system.}
+\textbf{a}, The four study regions ($805\times805$~km each, 3.14~km pixels),
+shown with a representative scene of cold cloud tops (FCI 10.5~$\mu$m) and
+MTG-LI lightning. Region~1, East African Great Lakes; Region~2, central Congo
+basin; Region~3, northern Cameroon, southern Chad and north-eastern Nigeria;
+Region~4, western Congo basin (Republic of the Congo, Gabon and southern
+Cameroon). \textbf{b}, Monthly percentage of
+pixels with lightning (accumulated flash area $\geq 1$) per region over the
+test period (1~November 2025--28~August 2026); months with fewer than 1,000
+lightning pixels are omitted. \textbf{c}, The same by local solar time.
+\textbf{d}, Forecasting system. The preceding 6~h of infrared and lightning
+observations (36 frames at 10-min resolution) are passed to a CNN that
+predicts the probability of lightning at +10 to +60~min, and to a diffusion
+model conditioned on the observations and the CNN probability, which
+generates 50 ensemble members. Forecasts are verified against MTG-LI
+observations. Statistics in \textbf{b} and \textbf{c} are computed over all
+verified pixels and lead times.}
+%% Background imagery in panel a: confirm licence/attribution (npj is CC BY).
 \label{fig:overview}
 \end{figure}
 
-\subsection*{The model substantially outperforms physical extrapolation baselines, with an advantage that grows with lead time}
-
-We compared the model's pixel-wise precision-recall AUC (PR-AUC)
-against three physically-motivated baselines: persistence, and two
-variants of optical-flow extrapolation (pySTEPS-style
-semi-Lagrangian advection \citep{pulkkinen2019pysteps}) driven
-respectively by the lightning-imager and infrared channels. Across the
-six 10-minute lead-time steps tested (+10 to +60 minutes), the model's
-PR-AUC ranged from 0.846 to 0.631, compared with 0.783 to 0.391 for
-persistence --- the strongest of the three physical baselines at every
-lead time except +60 minutes, where the LI-derived optical-flow
-baseline narrowly exceeded it (0.392 versus 0.391). The model's margin
-over the best available physical baseline grew from 8.1\% at +10
-minutes to 61.0\% at +60 minutes (Fig.~\ref{fig:headline}).
-
-Using sequence-level paired bootstrap confidence intervals (1{,}000
-resamples, resampling whole test sequences rather than individual
-pixels to respect within-scene spatial correlation), every one of these
-comparisons was statistically significant (95\% CI excluding zero) at
-every lead time tested, with the margin growing monotonically for all
-three baselines (persistence: +0.063 to +0.241; LI-derived optical
-flow: +0.075 to +0.239; IR-derived optical flow: +0.205 to +0.355;
-Fig.~\ref{fig:headline}).
+\begin{table}[t]
+\caption{\textbf{Forecast systems.} All systems issue forecasts every 10~min
+to +60~min on the same $256\times256$ crops (3.14~km pixels) and are verified
+on the same test pixels. Optical-flow extrapolation follows ref.~\citep{pulkkinen2019pysteps};
+LightGBM, ref.~\citep{ke2017lightgbm}; the CNN design follows
+ref.~\citep{metzl2025physical}; the diffusion model uses the EDM
+formulation \citep{karras2022edm}. The diffusion parameter count excludes the
+frozen CNN that provides its conditioning input.}
+\label{tab:models}
+\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Model & Inputs & Method & Probabilistic & Size \\
+\midrule
+Persistence & lightning at $t_0$ & last frame held & no & -- \\
+Optical flow (LI) & last 2 LI frames & Farneb\"ack flow, semi-Lagrangian advection of LI & no & -- \\
+Optical flow (IR) & last 2 IR frames, LI & flow from IR, advection of LI & no & -- \\
+LightGBM & per-pixel predictors from 6~h IR, LI & gradient-boosted trees & yes & 518 trees, 19 predictors \\
+CNN, IR only & 6~h IR (36 frames) & U-Net, per-lead logits & yes & 1.43~M \\
+CNN & 6~h IR + LI (36 frames) & U-Net, per-lead logits & yes & 1.45~M \\
+Diffusion & 6~h IR + LI + CNN probability & EDM U-Net, 50 members, 20 steps & yes (ensemble) & 21.77~M \\
+\botrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{../figures/fig2_headline_performance.png}
-\caption{\textbf{Headline performance.} PR-AUC vs.\ lead time for the
-model and the three physical baselines (persistence, LI-derived and
-IR-derived optical flow), with 95\% sequence-level paired bootstrap
-confidence bands.}
+\includegraphics[width=\textwidth]{../figures/fig2_headline_ap.pdf}
+\caption{\textbf{Skill of the lightning nowcasts against lead time.}
+\textbf{a}, Average precision (AP, the area under the precision--recall
+curve) of the seven forecast systems at +10 to +60~min, with 95\% confidence
+intervals from a bootstrap over whole test sequences (shading; 1,000
+resamples, 3,672 sequences). \textbf{b}, Precision--recall curves at +60~min;
+the numbers give each system's AP. Persistence is a binary forecast; the
+optical-flow curves fall steeply near a recall of 0.55 because these
+forecasts assign zero probability outside the advected lightning, so higher
+recall is reached only at the trivial threshold. The dotted line marks the
+base rate. \textbf{c}, AP relative to each system's AP at +10~min. The
+confidence intervals in \textbf{a} describe each system separately;
+differences between systems were tested with paired bootstrap resampling
+(see text).}
 \label{fig:headline}
 \end{figure}
 
-\subsection*{Lightning displacement at convective scale is not captured by any coherent motion field}
-
-If residual positional error were explained by a single coherent
-motion field --- the entire forecast scene displaced by one
-translation vector, as assumed implicitly by any advection-based
-extrapolation method --- then scoring each forecast against the
-best-possible single global shift of the observed field should recover
-most of the skill unlocked by tolerating position error generally.
-We tested this directly by comparing exact pixelwise PR-AUC against
-(i) the best achievable score under an unconstrained per-scene global
-shift and (ii) scores under local neighbourhood tolerance (spatial
-pooling at 12, 20, and 28~km radii, with no shift constraint), across
-sequences from the test set.
-
-The best global shift recovered only a small fraction of the skill
-available under local spatial tolerance, and this fraction did not
-increase with lead time. At +10~minutes, allowing the single best
-global shift improved PR-AUC from 0.783 to 0.786 --- 7\% of the gain
-available from 12~km neighbourhood tolerance alone (0.831). At
-+60~minutes, the corresponding improvement was 0.524 to 0.538, or 16\%
-of the 12~km-tolerance gain (0.612), and a substantially smaller
-fraction of the gain available at 28~km tolerance (0.676;
-Fig.~\ref{fig:displacement}). If the model's positional errors were
-predominantly a coherent, correctable displacement, the best-shift
-curve should approach the neighbourhood-relaxed curves as tolerance
-radius increases; instead it remains close to the exact, unrelaxed
-score at every lead time tested. This is consistent with positional
-error that is spatially heterogeneous at the pixel level rather than a
-single global translation, and provides direct, model-independent
-evidence for why advection-based extrapolation baselines (persistence,
-optical flow) cannot close the gap to the model at these lead times
-(cf.\ Fig.~\ref{fig:headline}): there is no single motion field for
-them to estimate.
-
-\begin{figure}[t]
+\begin{figure}[p]
 \centering
-\includegraphics[width=0.8\textwidth]{../figures/fig3_incoherent_displacement.png}
-\caption{\textbf{Displacement is incoherent, not advective.} PR-AUC
-vs.\ lead time under increasing spatial tolerance: exact pixelwise
-scoring, neighbourhood-relaxed scoring at several radii, and the
-best-case global-shift upper bound. Convergence of the relaxed and
-best-shift curves toward, but not beyond, a common ceiling indicates
-positional error is not explained by a single coherent motion field.}
-\label{fig:displacement}
+\includegraphics[width=\textwidth]{../figures/fig3_case_studies.pdf}
+\caption{\textbf{Nowcasts of four lightning events that caused fatalities.}
+Rows show events reported in Ngoma, Rwanda (4~January 2026), Oyam, Uganda
+(17~February 2026), Kabale, Uganda (3~May 2026) and Ganye, Nigeria
+(19~July 2026); sources and reported impacts are listed in Supplementary
+Table~2. The star marks the reported location; the forecast time $t_0$
+(UTC, upper left) was chosen such that the forecast hour contains the
+reported time of the strike, where known. Columns, from left: infrared
+brightness temperature at $t_0-60$~min and at $t_0$ (lightning at $t_0$
+outlined in red); observed lightning at +30 and +60~min; ensemble probability
+of lightning at +30 and +60~min; CNN probability at +60~min. Observed
+lightning is outlined in black on the probability panels. AP values refer to
+the full $805\times805$~km scene at +60~min.}
+\label{fig:cases}
 \end{figure}
 
-\subsection*{Example forecasts illustrate calibrated ensemble diversity}
-
-[PLACEHOLDER --- checked the actual committed
-fig4\_example\_case\_\{low,moderate,high\}\_activity.png files directly
-(2026-08-21): all three currently show a real, structured context
-frame but a completely blank ground-truth panel and blank ensemble
-members. This matches the exact symptom of a bug already found and
-fixed in select\_example\_cases.py this session (a double application
-of the physical-space transform on the li channel -- see git history)
--- these three files were generated before that fix and need to be
-regenerated, not just described from what's currently committed.
-Re-run: \texttt{python select\_example\_cases.py --config
-configs/evaluate.yaml --checkpoint <path> --output\_dir
-manuscript/figures --n\_scan 60 --n\_members 50}, then this subsection
-can be drafted from the real, corrected output. Automatic case
-selection (ranked by ground-truth activity) may also not be the most
-illustrative set -- consider \texttt{--candidate\_indices} once
-corrected output can be inspected, per MANUSCRIPT\_PLAN.md's Figure 4
-notes.]
-
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{../figures/fig4_example_case_low_activity.png}\\[4pt]
-(a) Low-activity case\\[10pt]
-\includegraphics[width=0.85\textwidth]{../figures/fig4_example_case_moderate_activity.png}\\[4pt]
-(b) Moderate-activity case\\[10pt]
-\includegraphics[width=0.85\textwidth]{../figures/fig4_example_case_high_activity.png}\\[4pt]
-(c) High-activity case
-\caption{\textbf{Example forecasts.} Three representative test
-sequences spanning the observed range of lightning activity, each
-showing the final observed context frame, ground truth at +60~minutes,
-and individual ensemble member samples. [PLACEHOLDER: case selection
-here is automatic (ranked by ground-truth activity level), not
-necessarily the most illustrative uncertain/multimodal or failure case
--- see select\_example\_cases.py's \texttt{--candidate\_indices} option
-and MANUSCRIPT\_PLAN.md's Figure 4 notes for manually curating a better
-set once real output has been inspected.]}
-\label{fig:examples}
+\includegraphics[width=\textwidth]{../figures/fig4_initiation_continuation.pdf}
+\caption{\textbf{Skill for new and for continuing lightning.}
+\textbf{a}, Average precision at initiation pixels, defined as lightning with
+no lightning within 20~km during the preceding 30~min (logarithmic scale).
+The dotted line is the base rate, which is the AP of a forecast without skill;
+the arrow gives the AP of the CNN at +60~min as a multiple of the base rate.
+\textbf{b}, Average precision for continuing lightning (all other lightning
+pixels). Shading shows 95\% confidence intervals from a bootstrap over whole
+test sequences; they describe each system separately, and differences
+between systems were tested with paired resampling.}
+\label{fig:regimes}
 \end{figure}
 
-\subsection*{A directly-optimized deterministic classifier retains a narrow, lead-time-independent pointwise advantage, explained by information access rather than model class}
-
-To assess how the model compares against directly-optimized machine
-learning baselines --- not just physical extrapolation --- we trained a
-convolutional neural network (CNN) baseline, architecturally and in
-training recipe matched to Metzl et al.\ \citep{metzl2025physical}, and
-a LightGBM \citep{ke2017lightgbm} baseline using hand-engineered
-features, in the methodological spirit of Song et al.\
-\citep{song2023lightning}. Both baselines' respective training
-objectives (binary cross-entropy for the CNN, logistic loss for
-LightGBM) directly match the pointwise verification metric used here,
-unlike the diffusion model's own training objective.
-
-The model significantly outperformed LightGBM at every lead time, with
-a margin that grew from +0.018 at +10 minutes to +0.185 at +60 minutes
---- the same qualitative shape as the three physical baselines. Against
-the CNN baseline, however, the model showed a small but statistically
-significant pointwise disadvantage at every lead time (-0.021 to
--0.024), and unlike every other comparison, this margin remained
-essentially constant across the full 50-minute range tested rather than
-growing (Fig.~\ref{fig:verification}b; see Discussion for
-interpretation of this lead-time-independent shape).
-
-This pointwise disadvantage against the CNN baseline was concentrated
-at loose probability thresholds and did not persist under spatial
-tolerance: at a strict, majority-consensus probability threshold
-($p > 0.5$), the model's Fractions Skill Score matched or exceeded the
-CNN baseline's at spatial scales beyond approximately 130~km
-(Fig.~\ref{fig:verification}a). We further found that this pointwise
-gap was substantially, though not entirely, attributable to the
-ensemble size used to construct the model's per-pixel probability
-estimate: increasing the ensemble from 10 to 50 members closed roughly
-60\% of the original PR-AUC gap against the CNN baseline, with a
-clearly diminishing-returns pattern (49\% of the gap closed increasing
-from 10 to 30 members, a further 21\% of the remainder closed from 30
-to 50; Fig.~\ref{fig:verification}b).
-
 \begin{figure}[t]
 \centering
-\fbox{\begin{minipage}{0.85\textwidth}\centering\vspace{3cm}
-\textit{Figure pending --- generate via manuscript/generate\_figures.ipynb\\(fig5a\_fss\_vs\_scale.png not yet generated)}
-\vspace{3cm}\end{minipage}}\\[4pt]
-(a) FSS vs.\ spatial scale, diffusion model vs.\ CNN baseline\\[10pt]
-\fbox{\begin{minipage}{0.55\textwidth}\centering\vspace{2cm}
-\textit{Figure pending\\(fig5b\_n\_members\_sensitivity.png not yet generated)}
-\vspace{2cm}\end{minipage}}\\[4pt]
-(b) Ensemble-size sensitivity
-\caption{\textbf{Why baseline comparison needs care.} (a) Fractions
-Skill Score vs.\ spatial neighbourhood scale, model vs.\ CNN baseline,
-at three probability thresholds -- the model's disadvantage at loose
-thresholds does not persist under spatial tolerance, and reverses at
-strict thresholds beyond $\sim$130~km. (b) PR-AUC vs.\ lead time at
-ensemble sizes of 10, 30, and 50 members, showing the diminishing-
-returns pattern underlying the ensemble-size choice used throughout
-this study.}
-\label{fig:verification}
+\includegraphics[width=\textwidth]{../figures/fig5_attribution.pdf}
+\caption{\textbf{Sources of skill.}
+\textbf{a},\textbf{b}, Average precision of the CNN when parts of its 6-h
+input are altered, for initiation pixels (\textbf{a}, logarithmic scale) and
+all pixels (\textbf{b}): infrared or lightning input taken from another scene
+of the same region, or held fixed at the current frame for the whole context
+window. The CNN trained on infrared alone is shown for comparison. Scores are
+computed on every fourth pixel in each direction of all 3,672 test sequences.
+\textbf{c}, Permutation importance of the LightGBM predictors for all pixels:
+reduction in AP (all lead times pooled) when a single predictor or a group of
+predictors (diamonds, bold labels) is randomly permuted; mean $\pm$ standard
+deviation of three permutations, on every fourth test sequence. Colours
+denote cloud-top (infrared) and lightning predictors. Lightning-neighbourhood
+predictors are zero by construction at initiation pixels, so initiation
+importance is discussed for cloud-top predictors only.}
+\label{fig:attribution}
 \end{figure}
 
-\subsection*{The model provides calibrated, genuine forecast uncertainty}
-
-[PLACEHOLDER --- draft once the reliability diagram and CRPS/spread-skill
-numbers from Figure~\ref{fig:uncertainty} are finalized against real
-(not synthetic) data. Key point to make here: this is the capability
-class the CNN/LightGBM baselines structurally cannot be evaluated on,
-since they produce a single deterministic output rather than a
-sample-based ensemble.]
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig6_calibration_area.pdf}
+\caption{\textbf{Calibration and area probabilities.}
+\textbf{a}, Reliability diagram at +60~min (observed frequency against
+forecast probability in ten bins), with the number of forecasts per bin
+below; bins with fewer than 100 forecasts are omitted. \textbf{b}, Brier
+score against lead time, with 95\% confidence intervals from a bootstrap over
+whole test sequences. \textbf{c}, Brier score at +60~min for the probability
+of lightning anywhere within a radius $r$ of a pixel: the diffusion ensemble
+(fraction of members with lightning within $r$), the neighbourhood maximum of
+the CNN probability, and the same after isotonic recalibration fitted on the
+validation period.}
+\label{fig:calibration}
+\end{figure}
 
 \begin{figure}[t]
 \centering
-\fbox{\begin{minipage}{0.85\textwidth}\centering\vspace{3cm}
-\textit{Figure pending --- generate via manuscript/generate\_figures.ipynb\\(fig6\_uncertainty\_quantification.png not yet generated)}
-\vspace{3cm}\end{minipage}}
-\caption{\textbf{Genuine forecast uncertainty.} (a) Reliability diagram,
-one line per lead time. (b) Continuous Ranked Probability Score and
-spread-skill ratio vs.\ lead time.}
-\label{fig:uncertainty}
+\includegraphics[width=\textwidth]{../figures/fig7_diurnal_regional_seasonal.pdf}
+\caption{\textbf{Skill through the diurnal cycle, the seasons and across
+regions.} \textbf{a}, Average precision (all lead times pooled) against the
+local solar time of the forecast, in 3-h bins; shading shows the 95\%
+confidence interval of the diffusion ensemble. \textbf{b}, Share of lightning
+pixels that are initiation pixels, by local solar time of the valid time.
+\textbf{c}, Monthly average precision per region for the CNN (filled
+symbols, solid lines) and the diffusion ensemble (open symbols, dashed
+lines). Months with fewer than 1,000 lightning pixels in a region are
+omitted; region-by-month values are given in Supplementary Fig.~S1.}
+\label{fig:stability}
 \end{figure}
 
 \section{Discussion}\label{sec:discussion}
 
-[PLACEHOLDER --- not yet drafted in this file. A substantial existing
-draft covering the baseline-verification portion (the F4 story) exists
-at manuscript/discussion\_cnn\_baseline\_comparison.md, written before
-these LaTeX/citation rules were established --- needs merging in here
-and its citations re-verified against citations\_ledger.md before use.
-The remaining Discussion content (interpreting the incoherent-
-displacement finding, limitations, future work, broader significance)
-is outlined but not drafted in manuscript/sections/discussion.md.]
+[PLACEHOLDER --- to be drafted after the DOI-verified literature check
+(novelty of MTG-LI nowcasting, Central African lightning hazard,
+convective-initiation precursors in geostationary infrared imagery, MTG-LI
+detection efficiency). Planned points: deep models uniquely skilful for
+initiation; physical interpretation of the attribution results; role of the
+diffusion ensemble (calibrated probabilities and scenarios, but no skill
+advantage over the CNN); limitations (MTG-LI as the only truth, detection
+efficiency, four regions, one year of training); implications for warnings
+in data-sparse regions. No separate limitations or conclusions section.]
 
 \section{Methods}\label{sec:methods}
 
-\subsection*{Study region and data}
+[PLACEHOLDER --- to be rewritten for the v2 data and models (the previous
+draft described the earlier data version and has been removed). Planned
+subsections: Data (MTG-FCI 10.5~$\mu$m, MTG-LI accumulated flash area,
+grid and world-file cropping, grid change of 20 February 2026);
+Training, validation and test periods; Forecast systems (Table~1 and
+Supplementary Table~1); Diffusion model and sampler; Verification (event
+definition, average precision, Brier score, reliability, area probabilities,
+isotonic recalibration, initiation definition); Statistical testing
+(sequence bootstrap, paired differences); Attribution (input ablation,
+permutation importance); Case-study selection (reported events,
+Supplementary Table~2).]
 
-[PLACEHOLDER: MTG-FCI instrument citation not yet verified --- see
-citations\_ledger.md "not yet searched" list. Do not finalize this
-paragraph until that citation is resolved.] The study region comprises
-four test regions within Central Africa (see Fig.~\ref{fig:overview}a
-for exact boundaries). Input data are drawn from the MTG-FCI
-geostationary satellite instrument at 4~km spatial resolution and
-10-minute temporal resolution, using two channels: an infrared window
-channel (ir) and a lightning-imager-derived channel (li). The model
-takes a 6-hour context window ($T_{in} = 36$ frames) and forecasts a
-1-hour horizon ($T_{out} = 6$ frames at 10-minute steps).
-
-\subsection*{Preprocessing}
-
-Both channels are normalized (z-scored) prior to input. The li channel
-additionally undergoes a cube-root transform prior to normalization,
-chosen because the transform preserves exact zero values --- physically
-meaningful for a channel that is either exactly zero (no lightning
-activity) or continuously nonzero --- which matters for the
-thresholding convention used consistently throughout evaluation
-(ground-truth binarization is always performed in physical space, after
-inverting both the z-score and the cube-root transform, using a strict
-greater-than-zero threshold for the raw physical field and a small
-fixed threshold, 5/255, for probability-style outputs derived from
-learned models).
-
-\subsection*{Model architecture}
-
-The model follows the elucidated diffusion model (EDM) framework of
-Karras et al.\ \citep{karras2022edm}, implemented as a UNet built from
-residual blocks, conditioned on the observation context and on lead
-time via a shared embedding pathway. [PLACEHOLDER: confirm exact
-base\_channels/channel\_mults/num\_res\_blocks/attn\_resolutions values
-against the actual training configuration before finalizing --- these
-should be pulled directly from configs/default.yaml or the final
-checkpoint's saved args, not from memory.]
-
-\subsection*{Training}
-
-The model was trained with distributed data parallelism across two
-GPUs, using exponential moving average (EMA) weights for inference,
-automatic mixed precision, and a cosine annealing learning rate
-schedule, for 790 epochs on a regenerated, quality-controlled version
-of the training dataset.
-
-\subsection*{Ensemble size}
-
-Forecasts are generated as an ensemble of sampled realizations from the
-diffusion process. We used 50 ensemble members for all final reported
-results, a setting chosen via a controlled sensitivity sweep (10, 30,
-and 50 members) that showed a clear diminishing-returns pattern:
-tripling the ensemble from 10 to 30 members closed roughly half of an
-initially large verification-metric gap against a directly-optimized
-deterministic baseline, while a further increase to 50 members closed
-only a further fifth of the remainder. We attribute the closed portion
-of this gap to a finite-sample bias in the empirical, ensemble-derived
-probability estimate at loose classification thresholds, confirmed
-directly by comparing each model's predicted-positive area fraction
-against the true event area fraction at matched thresholds (see
-Discussion).
-
-\subsection*{Baselines}
-
-\textbf{Persistence.} The most recent observed lightning field is used
-unchanged as the forecast at every lead time.
-
-\textbf{Optical flow.} Two pySTEPS-style \citep{pulkkinen2019pysteps}
-semi-Lagrangian extrapolation baselines, driven respectively by
-lightning-imager-derived and infrared-derived motion fields.
-
-\textbf{Convolutional neural network (CNN).} A deterministic UNet-style
-classifier trained directly on next-frame lightning occurrence via
-per-pixel binary cross-entropy, following the general architecture and
-training-recipe choices of Metzl et al.\ \citep{metzl2025physical}
-(weight decay and learning-rate schedule matched directly to their
-reported values). Two departures from their exact protocol were made
-deliberately: the CNN baseline shares the diffusion model's own 6-hour
-context window and single-model lead-time amortization (rather than
-Metzl et al.'s $\sim$30-minute context and separately-trained
-per-lead-time models), to hold input information and model structure
-constant across our own internal comparisons --- the more rigorous
-choice for isolating model architecture as the controlled variable in
-this study specifically, even though it diverges from their literal
-setup.
-
-\textbf{LightGBM.} A gradient-boosted-tree classifier
-\citep{ke2017lightgbm} trained on 18 hand-engineered features derived
-from the same ir/li channels (temporal window statistics,
-trend/finite-difference features, local spatial neighbourhood
-aggregation, and event-recency features), in the methodological spirit
-of Song et al.\ \citep{song2023lightning} --- not a literal reproduction
-of their protocol, which uses a different input resolution and feature
-set (including aerosol and reanalysis inputs not available to this
-study). Class imbalance was addressed via LightGBM's native
-class-weighting mechanism rather than the manual resampling used for
-the CNN baseline, reflecting standard practice for each respective
-model class rather than a forced consistency between them.
-
-\subsection*{Evaluation metrics}
-
-Skill was assessed via pixel-wise precision-recall AUC (PR-AUC),
-critical success index / probability of detection / false alarm ratio
-at multiple probability thresholds, the Fractions Skill Score (FSS)
-\citep{roberts2008fss} at multiple spatial neighbourhood scales
-(12--260~km), and the Continuous Ranked Probability Score (CRPS) with
-its reliability/resolution/uncertainty decomposition
-\citep{gneiting2007scoring}, together with reliability diagrams and
-spread-skill relationships to assess ensemble calibration directly.
-
-\subsection*{Statistical testing}
-
-All comparisons between the model and each baseline used sequence-level
-(not pixel-level) paired bootstrap confidence intervals, resampling
-whole test sequences with replacement (1{,}000 resamples) to respect
-within-scene spatial correlation in the data. [PLACEHOLDER: decide
-whether the bootstrap methodology needs its own citation beyond
-standard practice.]
-
-%%===================================================%%
-%% All 6 figures are now embedded inline (near their   %%
-%% first \ref{}) using the exact filenames              %%
-%% manuscript/generate_figures.ipynb and                %%
-%% select_example_cases.py produce, under               %%
-%% manuscript/figures/. fig5a/fig5b/fig6 don't exist yet %%
-%% as real files as of this commit -- \includegraphics   %%
-%% will fail to find them until generated for real.      %%
-%% Per the template's own instruction, at final          %%
-%% SUBMISSION figures should also be attached separately %%
-%% as their own files, not only embedded in the .tex --  %%
-%% inline embedding here is for draft-review convenience.%%
-%%===================================================%%
 
 \backmatter
 

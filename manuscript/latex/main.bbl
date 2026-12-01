@@ -1,0 +1,53 @@
+\begin{thebibliography}{1}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\burl{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\providecommand{\bibinfo}[2]{#2}
+\providecommand{\eprint}[2][]{\url{#2}}
+\providecommand{\doi}[1]{\url{https://doi.org/#1}}
+\bibcommenthead
+
+\bibitem{albrecht2016hotspots}
+\bibinfo{author}{Albrecht, R.~I.}, \bibinfo{author}{Goodman, S.~J.},
+  \bibinfo{author}{Buechler, D.~E.}, \bibinfo{author}{Blakeslee, R.~J.} \&
+  \bibinfo{author}{Christian, H.~J.}
+\newblock \bibinfo{title}{Where are the lightning hotspots on earth?}
+\newblock \emph{\bibinfo{journal}{Bulletin of the American Meteorological
+  Society}} \textbf{\bibinfo{volume}{97}}, \bibinfo{pages}{2051--2068}
+  (\bibinfo{year}{2016}).
+
+\bibitem{pulkkinen2019pysteps}
+\bibinfo{author}{Pulkkinen, S.} \emph{et~al.}
+\newblock \bibinfo{title}{Pysteps: An open-source {Python} library for
+  probabilistic precipitation nowcasting (v1.0)}.
+\newblock \emph{\bibinfo{journal}{Geoscientific Model Development}}
+  \textbf{\bibinfo{volume}{12}}, \bibinfo{pages}{4185--4219}
+  (\bibinfo{year}{2019}).
+
+\bibitem{ke2017lightgbm}
+\bibinfo{author}{Ke, G.} \emph{et~al.}
+\newblock \bibinfo{title}{{LightGBM}: A highly efficient gradient boosting
+  decision tree}.
+\newblock \emph{\bibinfo{journal}{Advances in Neural Information Processing
+  Systems 30 (NeurIPS 2017)}} \bibinfo{pages}{3146--3154}
+  (\bibinfo{year}{2017}).
+\newblock
+  \urlprefix\url{https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html}.
+
+\bibitem{metzl2025physical}
+\bibinfo{author}{Metzl, C.} \emph{et~al.}
+\newblock \bibinfo{title}{Physical scales matter: The role of receptive fields
+  and advection in satellite-based thunderstorm nowcasting with convolutional
+  neural networks}.
+\newblock \emph{\bibinfo{journal}{Artificial Intelligence for the Earth
+  Systems}} \textbf{\bibinfo{volume}{4}} (\bibinfo{year}{2025}).
+
+\bibitem{karras2022edm}
+\bibinfo{author}{Karras, T.}, \bibinfo{author}{Aittala, M.},
+  \bibinfo{author}{Aila, T.} \& \bibinfo{author}{Laine, S.}
+\newblock \bibinfo{title}{Elucidating the design space of diffusion-based
+  generative models}.
+\newblock \emph{\bibinfo{journal}{Advances in Neural Information Processing
+  Systems 35 (NeurIPS 2022)}}  (\bibinfo{year}{2022}).
+
+\end{thebibliography}

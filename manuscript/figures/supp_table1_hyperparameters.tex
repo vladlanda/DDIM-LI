@@ -12,16 +12,16 @@ time step (min) & 10 & 10 & 10 \\
 U-Net base channels & 64 & 24 & 24 \\
 channel multipliers & 1, 2, 3, 4 & 1, 2, 2, 4 & 1, 2, 2, 4 \\
 residual blocks per level & 2 & 1 & 1 \\
-attention resolutions & 64, 32 &  &  \\
+attention resolutions & 64, 32 & none & none \\
 dropout & 0.1 & -- & -- \\
 learning rate & 0.0001 & 0.0002 & 0.0002 \\
 weight decay & 0.0 & 0.0001 & 0.0001 \\
 batch size & 16 & 16 & 16 \\
 epochs (max) & 30 & 150 & 150 \\
 EMA decay & 0.999991 & -- & -- \\
-EDM sigma_data & 0.66 & -- & -- \\
-EDM P_mean & -1.2 & -- & -- \\
-EDM P_std & 1.2 & -- & -- \\
+EDM $\sigma_\mathrm{data}$ & 0.66 & -- & -- \\
+EDM $P_\mathrm{mean}$ & -1.2 & -- & -- \\
+EDM $P_\mathrm{std}$ & 1.2 & -- & -- \\
 condition dropout & 0.0 & -- & -- \\
 early-stop patience & -- & 20 & 20 \\
 \midrule

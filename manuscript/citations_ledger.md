@@ -31,6 +31,24 @@ which have long, multi-affiliation author lists.
 | 9 | pySTEPS / optical-flow extrapolation methodology (Methods, baselines) | `pulkkinen2019pysteps` | 10.5194/gmd-12-4185-2019 | Confirmed consistently across many independent sources (Copernicus/GMD's own journal page, ProQuest, ResearchGate, Semantic Scholar, the pySTEPS project's own site) | VERIFIED |
 | 10 | LightGBM algorithm itself (Methods, LightGBM baseline) | `ke2017lightgbm` | 10.5555/3294996.3295074 | NeurIPS proceedings version has no independent Crossref DOI (same situation as Karras et al. 2022) and, unlike Karras et al., no arXiv preprint exists either -- confirmed via multiple searches. The 10.5555 identifier is an ACM Digital Library DOI for their mirror of the proceedings (`dl.acm.org/doi/10.5555/3294996.3295074`), consistently cited alongside the plain NeurIPS proceedings reference across many independent papers. Direct doi.org resolution not separately attempted -- retry before final submission if possible | VERIFIED (via ACM DL mirror DOI + cross-citation, not direct resolution -- see note) |
 
+## Verification pass 2026-12-01 (Results section, v2 data)
+
+Direct Crossref/doi.org resolution is blocked from this environment (URL allowlist), so every row
+below was checked against at least two independent sources showing the same DOI and bibliographic
+data (rule 6 fallback). Re-resolve via doi.org before submission.
+
+| # | Claim it supports | Citation key | DOI | Verification | Status |
+|---|---|---|---|---|---|
+| 11 | The Congo basin and African Great Lakes contain several of the most lightning-active locations on Earth (Results, first subsection) | `albrecht2016hotspots` | 10.1175/BAMS-D-14-00193.1 | NOAA Institutional Repository record and PDF (DOI printed on the article), Univ. São Paulo repository (vol. 97, no. 11, pp. 2051--2068), NII CiNii record, NASA GHRC author manuscript; abstract states the 0.5-degree highest-flash-rate hotspot is in the Congo basin and that Africa has the most hotspots | VERIFIED (two+ independent sources) |
+| 5 (re-check) | EDM framework | `karras2022edm` | 10.48550/arXiv.2206.00364 | arXiv abstract page itself lists "https://doi.org/10.48550/arXiv.2206.00364, arXiv-issued DOI via DataCite"; NeurIPS 2022 proceedings page confirms title/authors/venue | VERIFIED (arXiv page, direct) |
+| 8 (re-check) | CNN design (Table 1) | `metzl2025physical` | 10.1175/AIES-D-25-0035.1 | DLR elib record of the published version (AIES 4(4), pp. 1--18, doi printed, official AMS URL); arXiv 2504.09994 (title match). AUTHOR ORDER DISCREPANCY: arXiv v1/v2 lists Metzl, Vahid Yousefnia, Müller, Poli, Celano, Bölle; DLR elib lists Metzl, Vahid Yousefnia, Bölle, Müller, Poli, Celano. references.bib follows arXiv -- check the AMS article page before submission | VERIFIED (DOI); author order TO CHECK |
+| 9 (re-check) | Optical-flow baselines (Table 1) | `pulkkinen2019pysteps` | 10.5194/gmd-12-4185-2019 | GMD article page and its JATS XML (article-id DOI, vol. 12, issue 10, pp. 4185--4219), NASA ADS | VERIFIED |
+| 10 (re-check) | LightGBM (Table 1) | `ke2017lightgbm` | none | NeurIPS 2017 proceedings metadata (Advances in Neural Information Processing Systems 30, pp. 3146--3154; authors as in bib). The ACM mirror identifier 10.5555/3294996.3295074 used earlier could NOT be confirmed by any source in this pass and was REMOVED; the entry now cites the proceedings URL. NeurIPS proceedings have no DOI and there is no arXiv version | VERIFIED (no DOI exists) |
+
+Deferred to the Discussion pass (not used in Results):
+- Mecikalski & Bedka (2006), Mon. Wea. Rev. 134, 49--78 -- satellite IR precursors of convective initiation. Bibliographic data confirmed from the authors' PDF; the DOI (expected 10.1175/MWR3062.1) is NOT printed on the paper and could not be confirmed by any source in this pass -- do not use until confirmed.
+- MTG-LI detection performance: Viticchié et al., "Meteosat Third Generation Lightning Imager Detection Performances", EGUsphere preprint 10.5194/egusphere-2026-3177 (flash detection efficiency 70% day, 95% night, 87.4% average; GLD360, EUCLID, GLM-16/-19 references; July 2024--December 2025). Check whether the final AMT version is published and cite that.
+
 ## Known claims still needing a citation search (not yet started)
 
 These are claims already made in `FINDINGS.md`/session discussion that

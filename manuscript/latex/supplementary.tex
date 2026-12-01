@@ -1,0 +1,59 @@
+%% Supplementary Information -- DDIM-LI (npj Climate and Atmospheric Science)
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{rotating}\usepackage{amsmath}
+\usepackage[numbers,sort&compress]{natbib}\usepackage{url}\usepackage[font=small]{caption}
+\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\newcommand{\botrule}{\bottomrule}
+\renewcommand{\figurename}{Supplementary Fig.}
+\renewcommand{\tablename}{Supplementary Table}
+\begin{document}
+\begin{center}{\Large\bfseries Supplementary Information}\\[4pt]
+Deep learning nowcasts of lightning over equatorial Africa from Meteosat Third Generation observations\end{center}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../figures/figS1_region_month.pdf}
+\caption{\textbf{Average precision by region and month.} \textbf{a}, CNN; \textbf{b}, diffusion
+ensemble. All lead times pooled. Hatched cells contain fewer than 1,000 lightning pixels
+(Region~3 in December 2025 and January 2026) and are not interpreted.}
+\label{sfig:regionmonth}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../figures/figS2_pr_all_leads.pdf}
+\caption{\textbf{Precision--recall curves at every lead time.} \textbf{a}--\textbf{f}, +10 to
++60~min. Numbers give each system's average precision; the dotted line marks the base rate.
+Persistence and optical flow assign zero probability outside the observed or advected
+lightning, which produces the steep drop of their curves at high recall.}
+\label{sfig:pr}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../figures/figS3_reliability_leads.pdf}
+\caption{\textbf{Reliability at +10, +30 and +60~min.} Observed frequency against forecast
+probability in ten bins, with the number of forecasts per bin below; bins with fewer than
+100 forecasts are omitted.}
+\label{sfig:reliability}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../figures/figS4_area_probability.pdf}
+\caption{\textbf{Probability of lightning within a radius $r$.} Average precision (\textbf{a},
+\textbf{d}), Brier score (\textbf{b}, \textbf{e}) and frequency bias (\textbf{c}, \textbf{f})
+against radius at +10~min (\textbf{a}--\textbf{c}) and +60~min (\textbf{d}--\textbf{f}) for the
+diffusion ensemble and for the neighbourhood maximum of the CNN probability, raw and after
+isotonic recalibration fitted on the validation period.}
+\label{sfig:area}
+\end{figure}
+
+\clearpage
+\input{../figures/supp_table1_hyperparameters.tex}
+\input{../supp_table_events.tex}
+\input{../figures/supp_table3_scores.tex}
+
+\bibliographystyle{unsrtnat}\bibliography{../references_events}
+\end{document}
