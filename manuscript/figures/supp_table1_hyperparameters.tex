@@ -1,0 +1,34 @@
+\begin{table}[h]
+\caption{\textbf{Hyperparameters} of the trained models (from the checkpoints) and the diffusion sampler (chosen on validation). LightGBM: 518 trees, 63 leaves, learning rate 0.05 (defaults of \texttt{train\_lightgbm.py}).}
+\label{tab:hyper}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Diffusion & CNN & CNN, IR only \\
+\midrule
+context frames & 36 & 36 & 36 \\
+forecast steps & 6 & 6 & 6 \\
+time step (min) & 10 & 10 & 10 \\
+U-Net base channels & 64 & 24 & 24 \\
+channel multipliers & 1, 2, 3, 4 & 1, 2, 2, 4 & 1, 2, 2, 4 \\
+residual blocks per level & 2 & 1 & 1 \\
+attention resolutions & 64, 32 &  &  \\
+dropout & 0.1 & -- & -- \\
+learning rate & 0.0001 & 0.0002 & 0.0002 \\
+weight decay & 0.0 & 0.0001 & 0.0001 \\
+batch size & 16 & 16 & 16 \\
+epochs (max) & 30 & 150 & 150 \\
+EMA decay & 0.999991 & -- & -- \\
+EDM sigma_data & 0.66 & -- & -- \\
+EDM P_mean & -1.2 & -- & -- \\
+EDM P_std & 1.2 & -- & -- \\
+condition dropout & 0.0 & -- & -- \\
+early-stop patience & -- & 20 & 20 \\
+\midrule
+ensemble members & 50 & -- & -- \\
+sampling steps & 20 & -- & -- \\
+guidance scale (cfg) & 1.0 & -- & -- \\
+$S_\mathrm{churn}$ & 8.3 & -- & -- \\
+\botrule
+\end{tabular}
+\end{table}

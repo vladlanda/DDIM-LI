@@ -1,0 +1,18 @@
+\begin{table}[h]
+\caption{\textbf{Forecast models.} All models issue forecasts every 10 min to +60 min on the same 256$\times$256 crops (3.14 km pixels) and are verified on the same test pixels.}
+\label{tab:models}
+\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Model & Inputs & Method & Probabilistic & Size \\
+\midrule
+Persistence & lightning at $t_0$ & last frame held & no & -- \\
+Optical flow (LI) & last 2 LI frames & Farneb\"ack flow, semi-Lagrangian advection of LI & no & -- \\
+Optical flow (IR) & last 2 IR frames, LI & flow from IR, advection of LI & no & -- \\
+LightGBM & per-pixel predictors from 6 h IR, LI & gradient-boosted trees & yes & 518 trees, 19 predictors \\
+CNN, IR only & 6 h IR (36 frames) & U-Net, per-lead logits & yes & 1.43 M \\
+CNN & 6 h IR + LI (36 frames) & U-Net, per-lead logits & yes & 1.45 M \\
+Diffusion & 6 h IR + LI + CNN probability & EDM U-Net, 50 members, 20 steps & yes (ensemble) & 21.77 M \\
+\botrule
+\end{tabular}
+\end{table}
